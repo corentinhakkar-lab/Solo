@@ -174,7 +174,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
 .stat .c{font-size:10.5px;letter-spacing:3px;font-weight:700;margin-top:2px}
 #radar{flex:0 0 auto;margin:0 auto}
 .STR{color:var(--str)}.VIT{color:var(--vit)}.INT{color:var(--int)}.CHA{color:var(--cha)}.WIS{color:var(--wis)}.FOR{color:#FF8A3D}.VOL{color:#9AA5B5}.SAG{color:#35CBA8}.SOC{color:#E4C98F}.PRO{color:#A98BE8}
-.ed-row{display:flex;gap:6px}.ed-b{flex:1;min-width:0;font-size:22px;line-height:1.1;padding:8px 0;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}.ed-b.on{border-color:var(--acc);background:rgba(255,255,255,.16)}.bdg{font-size:12px;margin-left:4px}
+.ed-row{display:flex;gap:6px}.ed-b{flex:1;min-width:0;font-size:22px;line-height:1.1;padding:8px 0;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}.ed-b.on{border-color:var(--acc);background:rgba(255,255,255,.16)}.bdg{font-size:12px;margin-left:4px}.stat .c{letter-spacing:1px!important;font-size:10.5px!important}
 
 .tag{font-family:var(--fhead);font-size:9.5px;padding:4px 11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:999px}
 .tag.enc{background:rgba(255,161,78,.14);color:var(--warn);border:1px solid rgba(255,161,78,.4)}
@@ -511,7 +511,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
       <h3>Weekly quests — compteurs</h3>
       <table><thead><tr><th>Quête</th><th>XP/u</th><th>Objectif</th><th>Réalisé</th></tr></thead>
       <tbody id="w-weeklies"></tbody></table>
-      <div class="dim" style="font-size:12px;margin-top:8px">Chaque unité réalisée paie son XP immédiatement. Objectif atteint : +1 unité d'XP offerte + stats. Bonus hebdo : +100 XP & +1 SAG si toutes les quêtes marquées « bonus » atteignent leur objectif.</div>
+      <div class="dim" style="font-size:12px;margin-top:8px">Chaque unité réalisée paie son XP immédiatement. Objectif atteint : +1 unité d'XP offerte + stats. Bonus hebdo : +100 XP & +1 Sagesse si toutes les quêtes marquées « bonus » atteignent leur objectif.</div>
     </div>
   </div>
 </section>
@@ -551,7 +551,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
     <div class="hmlabels" id="h-heatlab"></div>
   </div>
   <div class="panel"><h3>Archive hebdomadaire</h3>
-    <div class="tablewrap"><table><thead><tr><th>Semaine</th><th>XP</th><th>🔥</th><th class="FOR">FOR</th><th class="INT">INT</th><th class="VOL">VOL</th><th class="SAG">SAG</th><th class="SOC">SOC</th><th class="PRO">PRO</th><th></th></tr></thead>
+    <div class="tablewrap"><table><thead><tr><th>Semaine</th><th>XP</th><th>🔥</th><th class="FOR">Force</th><th class="INT">Intelligence</th><th class="VOL">Volonté</th><th class="SAG">Sagesse</th><th class="SOC">Social</th><th class="PRO">Prospérité</th><th></th></tr></thead>
     <tbody id="h-table"></tbody></table></div>
   </div>
 </section>
@@ -717,6 +717,7 @@ const COMP={
   SOC:{name:'Social',ic:'🦁',desc:'Relations, amitié, famille',color:'#E4C98F'},
   PRO:{name:'Prospérité',ic:'🦅',desc:'Projets, finances, ambition',color:'#A98BE8'}
 };
+function cn(k){return COMP[k]?COMP[k].name:k;}
 function zeroStats(){const o={};STATS.forEach(k=>o[k]=0);return o;}
 const DIFFS=[{name:'Très facile',eff:'Effort quasi nul',ic:'🥚'},{name:'Facile',eff:'Effort léger',ic:'🦎'},{name:'Moyen',eff:'Effort modéré',ic:'🐲'},{name:'Difficile',eff:'Effort soutenu',ic:'🐉'},{name:'Très difficile',eff:'Effort intense',ic:'👹'}];
 const DIFF_XP={daily:[5,10,20,30,50],weekly:[10,20,30,40,50],quest:[100,200,300,400,500]};
@@ -792,12 +793,12 @@ function save(){
 /* ====== PERKS DE STATS : paliers qui modifient réellement l'économie ====== */
 const PERK_AT=10;
 const PERKS={
-  FOR:{name:'Poigne du Monarque',      eff:'+5 XP par unité sur les weeklies à gain FOR'},
-  INT:{name:'Esprit Affûté',           eff:'+2 XP/jour sur les dailies à gain INT'},
-  VOL:{name:"Volonté d'Acier",         eff:'+2 XP/jour sur les dailies à gain VOL'},
+  FOR:{name:'Poigne du Monarque',      eff:'+5 XP par unité sur les weeklies à gain Force'},
+  INT:{name:'Esprit Affûté',           eff:'+2 XP/jour sur les dailies à gain Intelligence'},
+  VOL:{name:"Volonté d'Acier",         eff:'+2 XP/jour sur les dailies à gain Volonté'},
   SAG:{name:'Sagesse du Système',      eff:'bonus hebdo complet : +150 XP au lieu de +100'},
-  SOC:{name:'Aura du Leader',          eff:'+5 XP par unité sur les weeklies à gain SOC'},
-  PRO:{name:'Instinct du Marchand',    eff:'+5 XP par unité sur les weeklies à gain PRO'},
+  SOC:{name:'Aura du Leader',          eff:'+5 XP par unité sur les weeklies à gain Social'},
+  PRO:{name:'Instinct du Marchand',    eff:'+5 XP par unité sur les weeklies à gain Prospérité'},
 };
 function unlockedPerks(){
   const cs=cumulativeStats(), u={};
@@ -1013,14 +1014,14 @@ function renderDashboard(){
 
   const cs=cumulativeStats();
   document.getElementById('d-stats').innerHTML=STATS.map(s=>
-    `<div class="stat" title="${COMP[s].name}"><div class="v ${s}">${cs[s]}</div><div class="c ${s}">${COMP[s].ic} ${s}</div></div>`).join('');
+    `<div class="stat" title="${COMP[s].name}"><div class="v ${s}">${cs[s]}</div><div class="c ${s}">${COMP[s].ic} ${COMP[s].name}</div></div>`).join('');
   drawRadar(cs);
 
   const wk=calcWeek(S.week);
   document.getElementById('d-weekid').textContent='· '+(S.week.weekId||isoWeekId(new Date()))+(weekPending()?' — à clôturer':'');
   document.getElementById('d-weekxp').textContent=fmt(wk.xp);
   document.getElementById('d-weekstats').innerHTML=Object.keys(wk.stats).filter(s=>wk.stats[s])
-      .map(s=>`<span class="pill ${s}">+${wk.stats[s]} ${s}</span>`).join('')||'<span class="dim">Aucune stat gagnée pour l\'instant cette semaine.</span>';
+      .map(s=>`<span class="pill ${s}">+${wk.stats[s]} ${cn(s)}</span>`).join('')||'<span class="dim">Aucune stat gagnée pour l\'instant cette semaine.</span>';
 
   document.getElementById('d-boss').innerHTML = S.boss.length? S.boss.map(b=>questLine(b,'boss')).join('') : '<span class="dim">Aucun boss fight.</span>';
   document.getElementById('d-month').textContent='· '+curMonth();
@@ -1094,7 +1095,7 @@ function renderToday(){
   }).join('')||'<span class="dim">Aucune daily configurée.</span>';
 }
 function questLine(q,kind){
-  const rw=q.rewards?Object.keys(q.rewards).filter(k=>q.rewards[k]).map(k=>`<span class="pill ${k}" style="font-size:10px">+${q.rewards[k]} ${k}</span>`).join(''):'';
+  const rw=q.rewards?Object.keys(q.rewards).filter(k=>q.rewards[k]).map(k=>`<span class="pill ${k}" style="font-size:10px">+${q.rewards[k]} ${cn(k)}</span>`).join(''):'';
   const tag=q.status==='accompli'?'<span class="tag acc">Accompli</span>':'<span class="tag enc">En cours</span>';
   let steps='';
   if(kind==='boss'&&Array.isArray(q.steps)&&q.steps.length){
@@ -1117,7 +1118,7 @@ function questLine(q,kind){
 function drawRadar(cs){
   const cv=document.getElementById('radar'); if(!cv)return;
   const ctx=cv.getContext('2d'); if(!ctx)return;
-  const W=300,H=250,dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=330,H=250,dpr=Math.min(2,window.devicePixelRatio||1);
   if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const cx=W/2,cy=H/2+6,R=Math.min(W,H)/2-34;
@@ -1149,7 +1150,7 @@ function drawRadar(cs){
     const[px,py]=pt(i,R*Math.max(.04,v/max));
     ctx.beginPath();ctx.arc(px,py,2.6,0,7);ctx.fillStyle=colors[s];ctx.fill();
     const[lx,ly]=pt(i,R+19);
-    ctx.fillStyle=colors[s];ctx.fillText(s+' '+v,lx,ly);
+    ctx.fillStyle=colors[s];ctx.fillText(cn(s)+' '+v,lx,ly);
   }
 }
 
@@ -1187,7 +1188,7 @@ function renderWeek(){
     ?`<div class="dim" style="font-size:12px;margin-top:4px">⚡ Semaine active — clôture ×${_m}${_m>1?' (streak '+_st+' sem) → '+fmt(Math.round(wk.xp*_m))+' XP':''}</div>`
     :`<div class="dim" style="font-size:12px;margin-top:4px">Semaine active à partir de ${ACTIVE_WEEK_XP} XP — en dessous, le streak hebdo retombe à 0</div>`;
   document.getElementById('w-statprev').innerHTML=Object.keys(wk.stats).filter(s=>wk.stats[s])
-      .map(s=>`<span class="pill ${s}">+${wk.stats[s]} ${s}</span>`).join('')+(wk.bonus?' <span class="pill" style="color:var(--ok)">BONUS ✓</span>':'')+_stline;
+      .map(s=>`<span class="pill ${s}">+${wk.stats[s]} ${cn(s)}</span>`).join('')+(wk.bonus?' <span class="pill" style="color:var(--ok)">BONUS ✓</span>':'')+_stline;
 }
 /* ====================== VISION (éditable) ====================== */
 let visionEdit=false;
@@ -1280,7 +1281,7 @@ function renderProgression(){
       const p=PERKS[s], u=cs[s]>=PERK_AT, pc=Math.min(100,cs[s]/PERK_AT*100);
       return `<div class="perkcard ${u?'':'locked'}">
         <span class="tbadge">${u?'✨':'🔒'}</span>
-        <div style="flex:1"><b class="${s}">${s} ${PERK_AT} — ${esc(p.name)}</b>
+        <div style="flex:1"><b class="${s}">${cn(s)} ${PERK_AT} — ${esc(p.name)}</b>
           <div class="dim" style="font-size:12px">${esc(p.eff)} · ${cs[s]}/${PERK_AT}</div>
           <div class="perkbar"><i style="width:${pc.toFixed(0)}%"></i></div></div></div>`;
     }).join('');
@@ -1300,7 +1301,7 @@ function renderHistory(){
       if(nsh)vt.textContent+=' · ☠ '+nsh+' ombre'+(nsh>1?'s':'');
       if(S.loot&&S.loot.xp)vt.textContent+=' · 📦 loot +'+fmt(S.loot.xp)+' XP';
       ve.innerHTML=v.log.slice().reverse().map(e=>{
-        const rw=Object.keys(e.rewards||{}).filter(k=>e.rewards[k]).map(k=>`<span class="pill ${k}" style="font-size:10px">+${e.rewards[k]} ${k}</span>`).join('');
+        const rw=Object.keys(e.rewards||{}).filter(k=>e.rewards[k]).map(k=>`<span class="pill ${k}" style="font-size:10px">+${e.rewards[k]} ${cn(k)}</span>`).join('');
         return `<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)">
           <span style="font-size:16px">${e.type==='boss'?'☠':'🏆'}</span>
           <div style="flex:1"><b>${esc(e.label)}</b>
@@ -1382,7 +1383,7 @@ function renderGuide(){
   const el=document.getElementById('g-rules'); if(!el)return;
   const stat=r=>{
     const ks=Object.keys(r||{}).filter(s=>r[s]);
-    return ks.length?ks.map(s=>`<span class="pill ${s}" style="font-size:10px">+${r[s]} ${s}</span>`).join(''):'<span class="dim">—</span>';
+    return ks.length?ks.map(s=>`<span class="pill ${s}" style="font-size:10px">+${r[s]} ${cn(s)}</span>`).join(''):'<span class="dim">—</span>';
   };
   const dRows=S.week.dailies.map(d=>
     `<tr><td><b>${esc(d.label)}</b></td><td>${d.xp} XP/jour</td><td>${stat(d.statRewards)}</td></tr>`).join('');
@@ -1397,7 +1398,7 @@ function renderGuide(){
     <h3 style="margin-top:20px">Weeklies</h3>
     <p class="muted" style="margin:0 0 8px">Chaque unité réalisée paie <b>immédiatement</b> son XP (réalisé × XP/unité). Objectif atteint : <b>+1 unité d'XP offerte</b> + les stats.</p>
     <table><thead><tr><th>Quête</th><th>XP</th><th>Objectif</th><th>Stats si atteint</th><th>Bonus</th></tr></thead><tbody>${wRows}</tbody></table>
-    <p class="muted" style="margin-top:10px">Bonus hebdo complet : si ${bonusList||'aucune quête bonus définie'} atteignent toutes leur objectif → <b>+100 XP +1 SAG</b>.</p>
+    <p class="muted" style="margin-top:10px">Bonus hebdo complet : si ${bonusList||'aucune quête bonus définie'} atteignent toutes leur objectif → <b>+100 XP +1 Sagesse</b>.</p>
     <h3 style="margin-top:20px">Streak hebdo & multiplicateur</h3>
     <p class="muted" style="margin:0;line-height:1.7">Une semaine est <b>active</b> si elle est clôturée avec ≥ ${ACTIVE_WEEK_XP} XP de base.
     Semaines actives consécutives → l'XP de la clôture est multipliée : <b>≥ 2 sem ×1.1 · ≥ 4 sem ×1.25 · ≥ 8 sem ×1.5</b>.
@@ -1413,7 +1414,7 @@ function renderGuide(){
     <p class="muted" style="margin:0;line-height:1.7">Gagnés par : <b>gate franchie</b> (+1) · <b>daily parfaite 7/7</b> à la clôture (+1 chacune) · <b>bonus hebdo complet</b> (+1).
     Contenu tiré au sort à l'ouverture : 40 % +25 XP · 30 % +50 XP · 15 % +75 XP · 10 % buff ×2 sur une daily du lendemain · 5 % +150 XP (Relique royale).</p>
     <h3 style="margin-top:20px">Perks de stats (palier ${PERK_AT})</h3>
-    <p class="muted" style="margin:0;line-height:1.7">FOR / SOC / PRO → +5 XP/unité sur les weeklies à gain FOR / SOC / PRO · INT / VOL → +2 XP/jour sur les dailies à gain INT / VOL · SAG → bonus hebdo à 150 XP.
+    <p class="muted" style="margin:0;line-height:1.7">Force / Social / Prospérité → +5 XP/unité sur les weeklies concernés · Intelligence / Volonté → +2 XP/jour sur les dailies concernés · Sagesse → bonus hebdo à 150 XP.
     Actifs automatiquement dans tous les calculs dès le palier atteint (progression dans l'onglet Progression).</p>
     <h3 style="margin-top:20px">Boss à barre de vie</h3>
     <p class="muted" style="margin:0;line-height:1.7">Ajoute des <b>étapes</b> à un boss (✎, une par ligne — ex. paliers 120/130/140/150 kg) : chaque étape cochée porte un coup et fait chuter sa barre de vie. À 0 HP, le boss est vaincu et son XP versée automatiquement.</p>
@@ -1522,7 +1523,7 @@ function openReport(){
   S.week.dailies.forEach(d=>{const n=d.days.filter(v=>v===true).length;if(!best||n>best.n)best={label:d.label,n};});
   const perfect=S.week.dailies.filter(d=>d.days.filter(v=>v===true).length===7).length;
   const chests=perfect+(wk.bonus?1:0);
-  const statPills=Object.keys(wk.stats).filter(s=>wk.stats[s]).map(s=>`<span class="pill ${s}">+${wk.stats[s]} ${s}</span>`).join('')||'<span class="dim">aucune</span>';
+  const statPills=Object.keys(wk.stats).filter(s=>wk.stats[s]).map(s=>`<span class="pill ${s}">+${wk.stats[s]} ${cn(s)}</span>`).join('')||'<span class="dim">aucune</span>';
   const gateDone=!!(S.gates&&S.gates[wid]);
   const box=document.getElementById('dreport-box');
   box.innerHTML=`<h2>Rapport de Donjon</h2>
@@ -1674,7 +1675,7 @@ function openWeeklyModal(id){
       <label class="fld">Intitulé<input id="wq-label" value="${q?esc(q.label):''}" placeholder="Ex: Méditation"></label>
       <label class="fld">Objectif (seuil)<input id="wq-obj" type="number" min="1" value="${q?(q.objective||1):3}"></label>
       ${edHTML()}
-      <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input id="wq-bonus" type="checkbox" ${q&&q.bonus?'checked':''} style="width:auto"> Compte pour le bonus hebdo (+100 XP, +1 SAG)</label>
+      <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input id="wq-bonus" type="checkbox" ${q&&q.bonus?'checked':''} style="width:auto"> Compte pour le bonus hebdo (+100 XP, +1 Sagesse)</label>
     </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${q?`<button class="btn danger sm" id="wq-del">Supprimer</button>`:''}
