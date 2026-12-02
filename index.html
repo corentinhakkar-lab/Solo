@@ -173,7 +173,8 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
 .stat .v{font-family:var(--fhead);font-size:26px;font-weight:900}
 .stat .c{font-size:10.5px;letter-spacing:3px;font-weight:700;margin-top:2px}
 #radar{flex:0 0 auto;margin:0 auto}
-.STR{color:var(--str)}.VIT{color:var(--vit)}.INT{color:var(--int)}.CHA{color:var(--cha)}.WIS{color:var(--wis)}
+.STR{color:var(--str)}.VIT{color:var(--vit)}.INT{color:var(--int)}.CHA{color:var(--cha)}.WIS{color:var(--wis)}.FOR{color:#FF8A3D}.VOL{color:#9AA5B5}.SAG{color:#35CBA8}.SOC{color:#E4C98F}.PRO{color:#A98BE8}
+.ed-row{display:flex;gap:6px}.ed-b{flex:1;min-width:0;font-size:22px;line-height:1.1;padding:8px 0;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}.ed-b.on{border-color:var(--acc);background:rgba(255,255,255,.16)}.bdg{font-size:12px;margin-left:4px}
 
 .tag{font-family:var(--fhead);font-size:9.5px;padding:4px 11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border-radius:999px}
 .tag.enc{background:rgba(255,161,78,.14);color:var(--warn);border:1px solid rgba(255,161,78,.4)}
@@ -510,7 +511,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
       <h3>Weekly quests — compteurs</h3>
       <table><thead><tr><th>Quête</th><th>XP/u</th><th>Objectif</th><th>Réalisé</th></tr></thead>
       <tbody id="w-weeklies"></tbody></table>
-      <div class="dim" style="font-size:12px;margin-top:8px">Chaque unité réalisée paie son XP immédiatement. Objectif atteint : +1 unité d'XP offerte + stats. Bonus hebdo : +100 XP & +1 WIS si toutes les quêtes marquées « bonus » atteignent leur objectif.</div>
+      <div class="dim" style="font-size:12px;margin-top:8px">Chaque unité réalisée paie son XP immédiatement. Objectif atteint : +1 unité d'XP offerte + stats. Bonus hebdo : +100 XP & +1 SAG si toutes les quêtes marquées « bonus » atteignent leur objectif.</div>
     </div>
   </div>
 </section>
@@ -550,7 +551,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
     <div class="hmlabels" id="h-heatlab"></div>
   </div>
   <div class="panel"><h3>Archive hebdomadaire</h3>
-    <div class="tablewrap"><table><thead><tr><th>Semaine</th><th>XP</th><th>🔥</th><th class="STR">STR</th><th class="VIT">VIT</th><th class="INT">INT</th><th class="CHA">CHA</th><th class="WIS">WIS</th><th></th></tr></thead>
+    <div class="tablewrap"><table><thead><tr><th>Semaine</th><th>XP</th><th>🔥</th><th class="FOR">FOR</th><th class="INT">INT</th><th class="VOL">VOL</th><th class="SAG">SAG</th><th class="SOC">SOC</th><th class="PRO">PRO</th><th></th></tr></thead>
     <tbody id="h-table"></tbody></table></div>
   </div>
 </section>
@@ -706,49 +707,50 @@ function claimReward(lv){
 }
 
 /* ====================== STATE / PERSISTENCE ====================== */
-const STORE='solo_leveling_v3'; // même clé que la v3 → tes données existantes sont conservées
-const STATS=['STR','VIT','INT','CHA','WIS'];
+const STORE='solo_leveling_v4'; // v4 : remise à zéro (l'ancienne sauvegarde v3 reste intacte dans le navigateur)
+const STATS=['FOR','INT','VOL','SAG','SOC','PRO'];
+const COMP={
+  FOR:{name:'Force',ic:'🐂',desc:'Santé, mouvement, sport',color:'#FF8A3D'},
+  INT:{name:'Intelligence',ic:'🦉',desc:'Apprentissage, créativité, curiosité',color:'#7FA8FF'},
+  VOL:{name:'Volonté',ic:'🐺',desc:'Motivation, discipline, concentration',color:'#9AA5B5'},
+  SAG:{name:'Sagesse',ic:'🦌',desc:'Introspection, calme, gratitude',color:'#35CBA8'},
+  SOC:{name:'Social',ic:'🦁',desc:'Relations, amitié, famille',color:'#E4C98F'},
+  PRO:{name:'Prospérité',ic:'🦅',desc:'Projets, finances, ambition',color:'#A98BE8'}
+};
+function zeroStats(){const o={};STATS.forEach(k=>o[k]=0);return o;}
+const DIFFS=[{name:'Très facile',eff:'Effort quasi nul',ic:'🥚'},{name:'Facile',eff:'Effort léger',ic:'🦎'},{name:'Moyen',eff:'Effort modéré',ic:'🐲'},{name:'Difficile',eff:'Effort soutenu',ic:'🐉'},{name:'Très difficile',eff:'Effort intense',ic:'👹'}];
+const DIFF_XP={daily:[5,10,20,30,50],weekly:[10,20,30,40,50],quest:[100,200,300,400,500]};
+const MOMENTS=[{k:'matin',name:'Matin',hrs:'6h – 12h',ic:'🐓'},{k:'midi',name:'Midi',hrs:'12h – 14h',ic:'🌾'},{k:'aprem',name:'Après-midi',hrs:'14h – 18h',ic:'☁️'},{k:'soir',name:'Soir',hrs:'18h – 23h',ic:'🌙'},{k:'any',name:"N'importe quand",hrs:'Pas de moment précis',ic:'✨'}];
+let ED=null;
+function nearestDiff(kind,xp){const t=DIFF_XP[kind];let b=0;t.forEach((v,i)=>{if(Math.abs(v-xp)<Math.abs(t[b]-xp))b=i;});return b+1;}
+function primaryComp(o){const k=Object.keys(o||{}).filter(x=>o[x]&&COMP[x]).sort((a,b)=>o[b]-o[a]);return k[0]||null;}
+function edInit(kind,q,rew,xp){const pc=primaryComp(rew);ED={kind,diff:(q&&xp)?nearestDiff(kind,xp):3,touched:!q,curXp:xp||0,moment:(q&&q.moment)||'any',comp:pc,orig:pc,origRew:rew||{}};}
+function edSet(k,v){if(k==='diff'){ED.diff=v;ED.touched=true;}else if(k==='comp'){ED.comp=(ED.comp===v)?null:v;}else ED.moment=v;const b=document.getElementById('ed-box');if(b)b.innerHTML=edInner();}
+function edInner(){
+  const xps=DIFF_XP[ED.kind],D=DIFFS[ED.diff-1],mo=MOMENTS.find(x=>x.k===ED.moment)||MOMENTS[4],c=ED.comp?COMP[ED.comp]:null;
+  const xpTxt=ED.touched?('+'+xps[ED.diff-1]+' XP'):(ED.curXp+' XP actuels');
+  const sec=(t,r,sub,items)=>`<div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:13px">${t}</b><span style="font-size:13px">${r}</span></div><div class="dim" style="font-size:11px;margin:2px 0 6px">${sub}</div><div class="ed-row">${items}</div></div>`;
+  const dI=DIFFS.map((x,i)=>`<button type="button" class="ed-b${ED.diff===i+1?' on':''}" onclick="edSet('diff',${i+1})" title="${x.name} · +${xps[i]} XP">${x.ic}</button>`).join('');
+  const mI=MOMENTS.map(x=>`<button type="button" class="ed-b${ED.moment===x.k?' on':''}" onclick="edSet('moment','${x.k}')" title="${x.name}">${x.ic}</button>`).join('');
+  const cI=STATS.map(k=>`<button type="button" class="ed-b${ED.comp===k?' on':''}" onclick="edSet('comp','${k}')" title="${COMP[k].name}"${ED.comp===k?` style="border-color:${COMP[k].color}"`:''}>${COMP[k].ic}<span class="${k}" style="display:block;font-size:9px;letter-spacing:1px">${k}</span></button>`).join('');
+  const hint=ED.kind==='daily'?'+1 si ≥ 5 jours dans la semaine':ED.kind==='weekly'?'+1 si objectif atteint':'+'+(ED.diff>=4?2:1)+' à la validation';
+  return sec('Difficulté',D.name+' '+xpTxt,D.eff+(ED.kind==='daily'?' · par jour validé':ED.kind==='weekly'?' · par unité':''),dI)
+    +sec('Moment de la journée',mo.name,mo.hrs,mI)
+    +sec('Compétence',c?c.name:'Aucune',c?c.desc+' · '+hint:'Choisis la compétence principale (re-clic pour retirer)',cI);
+}
+function edHTML(){return `<div id="ed-box" style="display:grid;gap:14px">${edInner()}</div>`;}
+function edResult(){const n=(ED.kind==='quest'&&ED.diff>=4)?2:1;const rew=(ED.comp===ED.orig)?Object.assign({},ED.origRew):(ED.comp?{[ED.comp]:n}:{});return {xp:ED.touched?DIFF_XP[ED.kind][ED.diff-1]:null,moment:ED.moment,rew};}
+function bdg(q,rew){const c=primaryComp(rew),m=MOMENTS.find(x=>x.k===q.moment),mi=(m&&m.k!=='any')?m.ic:'';const t=mi+(c?COMP[c].ic:'');return t?` <span class="bdg" title="${mi?m.name:''}${c?' · '+COMP[c].name:''}">${t}</span>`:'';}
 function emptyWeek(){
   return {
     weekId: isoWeekId(new Date()),
-    dailies:[
-      {id:'lecture', label:'Lecture',     xp:20, statRewards:{INT:1,WIS:1}, days:[false,false,false,false,false,false,false]},
-      {id:'stretch', label:'Étirements',  xp:15, statRewards:{VIT:1},       days:[false,false,false,false,false,false,false]},
-      {id:'hk',      label:'HK Coaching', xp:20, statRewards:{CHA:1,WIS:1}, days:[false,false,false,false,false,false,false]},
-      {id:'eau',     label:'Eau (cible atteinte)',  xp:10, statRewards:{VIT:1}, season:true, days:[false,false,false,false,false,false,false]},
-      {id:'pas',     label:'Pas (cible atteinte)',  xp:10, statRewards:{STR:1}, season:true, days:[false,false,false,false,false,false,false]},
-      {id:'ecran',   label:'Écran sous plafond',    xp:10, statRewards:{WIS:1}, season:true, days:[false,false,false,false,false,false,false]},
-      {id:'sommeil', label:'Sommeil ≥ cible',       xp:10, statRewards:{VIT:1}, season:true, days:[false,false,false,false,false,false,false]},
-    ],
-    weeklies:[
-      {id:'sport',  label:'Sport',             xpPerUnit:50, objective:4, statRewards:{STR:1,VIT:1}, bonus:true,  current:0},
-      {id:'post',   label:'Post',              xpPerUnit:30, objective:3, statRewards:{CHA:1},        bonus:true,  current:0},
-      {id:'commerc',label:'Action commerciale',xpPerUnit:15, objective:5, statRewards:{INT:1,CHA:1},  bonus:true,  current:0},
-      {id:'cardio', label:'Cardio / course',   xpPerUnit:40, objective:3, statRewards:{STR:1,VIT:1},  bonus:false, season:true, current:0},
-    ],
+    dailies:[],
+    weeklies:[],
   };
 }
 function defaultState(){
-  // État de départ repris de corentin_leveling_v4.xlsx
-  return {
-    week: emptyWeek(),
-    history: [
-      {weekId:'Semaine 1 (2026-05-25)', xp:850, STR:1, VIT:2, INT:2, CHA:3, WIS:3},
-      {weekId:'Semaine 2 (2026-06-01)', xp:55,  STR:0, VIT:0, INT:0, CHA:0, WIS:0},
-    ],
-    boss: [
-      {id:uid(), label:'Premier client coaching payant',            xp:500, rewards:{CHA:2,WIS:1}, status:'en_cours'},
-      {id:uid(), label:'Premier entretien qualifié (nouveau poste)', xp:500, rewards:{INT:1,CHA:2}, status:'en_cours'},
-      {id:uid(), label:'1 post à 50+ likes sur @corentin.hk',       xp:300, rewards:{CHA:2},      status:'en_cours'},
-      {id:uid(), label:'Refaire 150 kg au squat',                   xp:400, rewards:{STR:2,VIT:1}, status:'en_cours'},
-    ],
-    monthly: [
-      {id:uid(), label:'Épargner 50 € ce mois', xp:200, rewards:{WIS:1},       status:'en_cours', month:curMonth()},
-      {id:uid(), label:'Lire 1 livre complet',  xp:200, rewards:{INT:1,WIS:1}, status:'en_cours', month:curMonth()},
-      {id:uid(), label:'1 seul cheatmeal ou -', xp:300, rewards:{VIT:1,WIS:1}, status:'en_cours', month:curMonth()},
-    ],
-    weekCounter: 3,
-  };
+  // Départ à zéro : aucune quête, aucun historique
+  return {week:emptyWeek(),history:[],boss:[],monthly:[],weekCounter:1};
 }
 function uid(){return Math.random().toString(36).slice(2,9)}
 function curMonth(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
@@ -773,7 +775,10 @@ function autoFailPastDays(){
 let S = load();
 function load(){
   try{const r=localStorage.getItem(STORE);if(r)return JSON.parse(r);}catch(e){}
-  return defaultState();
+  const d=defaultState();
+  try{const o=JSON.parse(localStorage.getItem('solo_leveling_v3')||'null');
+    if(o){['profile','levelRewards','soundOn'].forEach(k=>{if(o[k]!==undefined)d[k]=o[k];});}}catch(e){}
+  return d;
 }
 let _saveWarned=false;
 function save(){
@@ -787,22 +792,23 @@ function save(){
 /* ====== PERKS DE STATS : paliers qui modifient réellement l'économie ====== */
 const PERK_AT=10;
 const PERKS={
-  STR:{name:'Poigne du Monarque',      eff:'+5 XP par unité sur les weeklies à gain STR'},
-  VIT:{name:'Métabolisme de Chasseur', eff:'+2 XP/jour sur les dailies à gain VIT'},
+  FOR:{name:'Poigne du Monarque',      eff:'+5 XP par unité sur les weeklies à gain FOR'},
   INT:{name:'Esprit Affûté',           eff:'+2 XP/jour sur les dailies à gain INT'},
-  CHA:{name:'Aura du Leader',          eff:'+5 XP par unité sur les weeklies à gain CHA'},
-  WIS:{name:'Sagesse du Système',      eff:'bonus hebdo complet : +150 XP au lieu de +100'},
+  VOL:{name:"Volonté d'Acier",         eff:'+2 XP/jour sur les dailies à gain VOL'},
+  SAG:{name:'Sagesse du Système',      eff:'bonus hebdo complet : +150 XP au lieu de +100'},
+  SOC:{name:'Aura du Leader',          eff:'+5 XP par unité sur les weeklies à gain SOC'},
+  PRO:{name:'Instinct du Marchand',    eff:'+5 XP par unité sur les weeklies à gain PRO'},
 };
 function unlockedPerks(){
   const cs=cumulativeStats(), u={};
   STATS.forEach(s=>{if(cs[s]>=PERK_AT)u[s]=true;});
   return u;
 }
-function dailyPerkBonus(d,perks){return (d.statRewards&&((perks.VIT&&d.statRewards.VIT)||(perks.INT&&d.statRewards.INT)))?2:0;}
-function weeklyPerkBonus(q,perks){return (q.statRewards&&((perks.STR&&q.statRewards.STR)||(perks.CHA&&q.statRewards.CHA)))?5:0;}
+function dailyPerkBonus(d,perks){return (d.statRewards&&((perks.INT&&d.statRewards.INT)||(perks.VOL&&d.statRewards.VOL)))?2:0;}
+function weeklyPerkBonus(q,perks){return (q.statRewards&&((perks.FOR&&q.statRewards.FOR)||(perks.SOC&&q.statRewards.SOC)||(perks.PRO&&q.statRewards.PRO)))?5:0;}
 
 function calcWeek(w){
-  let xp=0; const st={STR:0,VIT:0,INT:0,CHA:0,WIS:0};
+  let xp=0; const st=zeroStats();
   const perks=unlockedPerks();
   w.dailies.forEach(d=>{
     const n=d.days.filter(v=>v===true).length;
@@ -823,7 +829,7 @@ function calcWeek(w){
     if(q.bonus && !met) allBonusMet=false;
   });
   const bonus = allBonusMet;
-  if(bonus){xp+=(perks.WIS?150:100);st.WIS+=1;}
+  if(bonus){xp+=(perks.SAG?150:100);st.SAG+=1;}
   return {xp,stats:st,bonus};
 }
 function totalXP(){
@@ -837,7 +843,7 @@ function totalXP(){
   return xp;
 }
 function cumulativeStats(){
-  const t={STR:0,VIT:0,INT:0,CHA:0,WIS:0};
+  const t=zeroStats();
   S.history.forEach(h=>STATS.forEach(s=>{if(h[s])t[s]+=h[s];}));
   [...S.boss,...S.monthly].forEach(q=>{if(q.status==='accompli'&&q.rewards)STATS.forEach(s=>{if(q.rewards[s])t[s]+=q.rewards[s];});});
   if(S.vault&&S.vault.stats)STATS.forEach(s=>{if(S.vault.stats[s])t[s]+=S.vault.stats[s];});
@@ -903,8 +909,8 @@ function openChest(){
 
 /* ====== COFFRE À HAUTS FAITS (XP sécurisée définitivement) ====== */
 function vault(){
-  if(!S.vault)S.vault={xp:0,stats:{STR:0,VIT:0,INT:0,CHA:0,WIS:0},log:[]};
-  if(!S.vault.stats)S.vault.stats={STR:0,VIT:0,INT:0,CHA:0,WIS:0};
+  if(!S.vault)S.vault={xp:0,stats:zeroStats(),log:[]};
+  if(!S.vault.stats)S.vault.stats=zeroStats();
   if(!Array.isArray(S.vault.log))S.vault.log=[];
   return S.vault;
 }
@@ -1007,7 +1013,7 @@ function renderDashboard(){
 
   const cs=cumulativeStats();
   document.getElementById('d-stats').innerHTML=STATS.map(s=>
-    `<div class="stat"><div class="v ${s}">${cs[s]}</div><div class="c ${s}">${s}</div></div>`).join('');
+    `<div class="stat" title="${COMP[s].name}"><div class="v ${s}">${cs[s]}</div><div class="c ${s}">${COMP[s].ic} ${s}</div></div>`).join('');
   drawRadar(cs);
 
   const wk=calcWeek(S.week);
@@ -1083,7 +1089,7 @@ function renderToday(){
     const v=d.days[todayIdx];
     return `<button class="tq ${v===true?'done':(v==='ko'?'fail':'')}" onclick="toggleDay(${di},${todayIdx})">
       <span class="tq-check">${v===true?'✓':(v==='ko'?'✕':'')}</span>
-      <span class="tq-label">${esc(d.label)}</span>
+      <span class="tq-label">${esc(d.label)}${bdg(d,d.statRewards)}</span>
       <span class="tq-xp">+${d.xp} XP</span></button>`;
   }).join('')||'<span class="dim">Aucune daily configurée.</span>';
 }
@@ -1098,7 +1104,7 @@ function questLine(q,kind){
       <div class="steprow">${q.steps.map((s,si)=>`<span class="stepchip ${s.done?'hit':''}" onclick="hitBoss('${q.id}',${si})" title="${s.done?'Coup porté — clic pour annuler':'Porter ce coup'}">${esc(s.label)}</span>`).join('')}</div>`;
   }
   return `<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
-    <div style="flex:1"><div style="font-weight:600">${esc(q.label)}</div>
+    <div style="flex:1"><div style="font-weight:600">${esc(q.label)}${bdg(q,q.rewards)}</div>
       <div class="dim" style="font-size:12px">${q.xp} XP ${rw}</div>${steps}</div>
     ${tag}
     <button class="btn sm ghost" onclick="toggleQuest('${kind}','${q.id}')">${q.status==='accompli'?'Rouvrir':'Valider'}</button>
@@ -1118,7 +1124,7 @@ function drawRadar(cs){
   ctx.clearRect(0,0,W,H);
   const vals=STATS.map(s=>cs[s]||0);
   const max=Math.max(10,...vals);
-  const colors={STR:'#FF8A3D',VIT:'#35CBA8',INT:'#7FA8FF',CHA:'#E4C98F',WIS:'#A98BE8'};
+  const colors=Object.fromEntries(STATS.map(k=>[k,COMP[k].color]));
   const N=STATS.length;
   const pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI*2/N;return [cx+Math.cos(a)*r, cy+Math.sin(a)*r];};
   // grille
@@ -1159,7 +1165,7 @@ function renderWeek(){
     const cells=d.days.map((v,i)=>`<span class="day ${v===true?'on':(v==='ko'?'ko':'')}${(i===todayIdx&&!_pending)?' today':''}" role="button" tabindex="0" onclick="toggleDay(${di},${i})" title="${dn[i]}${v===true?' \u2014 valid\u00e9':(v==='ko'?' \u2014 non valid\u00e9':'')}">${v==='ko'?'\u2715':dn[i]}</span>`).join('');
     const n=d.days.filter(v=>v===true).length;
     const rw=Object.keys(d.statRewards||{}).map(s=>'+'+d.statRewards[s]+' '+s).join(' ');
-    return `<tr><td><b>${esc(d.label)}</b>${d.season?' <span class="pill" style="font-size:9px;padding:1px 6px">HABITUDE</span>':''} <button class="btn sm ghost" style="padding:0 6px" onclick="openDailyModal('${d.id}')" title="Modifier la daily">✎</button><div class="dim" style="font-size:11px">→ ${rw?rw+' si ≥5j':'pas de stat'}</div></td>
+    return `<tr><td><b>${esc(d.label)}</b>${bdg(d,d.statRewards)}${d.season?' <span class="pill" style="font-size:9px;padding:1px 6px">HABITUDE</span>':''} <button class="btn sm ghost" style="padding:0 6px" onclick="openDailyModal('${d.id}')" title="Modifier la daily">✎</button><div class="dim" style="font-size:11px">→ ${rw?rw+' si ≥5j':'pas de stat'}</div></td>
       <td>${d.xp}</td><td>${cells}</td>
       <td><b class="${n>=5?'VIT':''}">${n}</b>/7</td></tr>`;
   }).join('');
@@ -1167,7 +1173,7 @@ function renderWeek(){
   wb.innerHTML=S.week.weeklies.map((w,wi)=>{
     const obj=w.objective||0; const ok=w.current>=obj;
     const rw=Object.keys(w.statRewards||{}).map(s=>'+'+w.statRewards[s]+' '+s).join(' ');
-    return `<tr><td><b>${esc(w.label)}</b>${w.season?' <span class="pill" style="font-size:9px;padding:1px 6px">HABITUDE</span>':''}<div class="dim" style="font-size:11px">${rw?'≥ obj. → '+rw:'pas de stat'}${w.bonus?' · compte bonus':''}</div></td><td>${w.xpPerUnit}</td>
+    return `<tr><td><b>${esc(w.label)}</b>${bdg(w,w.statRewards)}${w.season?' <span class="pill" style="font-size:9px;padding:1px 6px">HABITUDE</span>':''}<div class="dim" style="font-size:11px">${rw?'≥ obj. → '+rw:'pas de stat'}${w.bonus?' · compte bonus':''}</div></td><td>${w.xpPerUnit}</td>
       <td>${obj}</td>
       <td><button class="btn sm ghost" onclick="bumpWeekly(${wi},-1)">−</button>
           <b class="${ok?'VIT':''}" style="margin:0 8px">${w.current}</b>
@@ -1366,10 +1372,9 @@ function renderHistory(){
     const stk=r.streak?('🔥'+r.streak+((r.mult||1)>1?' <span class="dim">×'+r.mult+'</span>':'')):'<span class="dim">—</span>';
     const xpcell=(r.mult||1)>1?`<b>${fmt(r.xp)}</b> <span class="dim" style="font-size:11px">(${fmt(weekBase(r))})</span>`:`<b>${fmt(r.xp)}</b>`;
     return `<tr><td>${r.weekId}</td><td>${xpcell}</td><td style="white-space:nowrap">${stk}</td>
-     <td class="STR">${r.STR||0}</td><td class="VIT">${r.VIT||0}</td><td class="INT">${r.INT||0}</td>
-     <td class="CHA">${r.CHA||0}</td><td class="WIS">${r.WIS||0}</td>
+     ${STATS.map(k=>`<td class="${k}">${r[k]||0}</td>`).join('')}
      <td><button class="btn sm danger" onclick="delHistory(${i})">✕</button></td></tr>`;}).join('')
-    : '<tr><td colspan="9" class="dim" style="text-align:center">Vide</td></tr>';
+    : '<tr><td colspan="10" class="dim" style="text-align:center">Vide</td></tr>';
 }
 
 /* ====================== GUIDE DYNAMIQUE (onglet Système) ====================== */
@@ -1392,7 +1397,7 @@ function renderGuide(){
     <h3 style="margin-top:20px">Weeklies</h3>
     <p class="muted" style="margin:0 0 8px">Chaque unité réalisée paie <b>immédiatement</b> son XP (réalisé × XP/unité). Objectif atteint : <b>+1 unité d'XP offerte</b> + les stats.</p>
     <table><thead><tr><th>Quête</th><th>XP</th><th>Objectif</th><th>Stats si atteint</th><th>Bonus</th></tr></thead><tbody>${wRows}</tbody></table>
-    <p class="muted" style="margin-top:10px">Bonus hebdo complet : si ${bonusList||'aucune quête bonus définie'} atteignent toutes leur objectif → <b>+100 XP +1 WIS</b>.</p>
+    <p class="muted" style="margin-top:10px">Bonus hebdo complet : si ${bonusList||'aucune quête bonus définie'} atteignent toutes leur objectif → <b>+100 XP +1 SAG</b>.</p>
     <h3 style="margin-top:20px">Streak hebdo & multiplicateur</h3>
     <p class="muted" style="margin:0;line-height:1.7">Une semaine est <b>active</b> si elle est clôturée avec ≥ ${ACTIVE_WEEK_XP} XP de base.
     Semaines actives consécutives → l'XP de la clôture est multipliée : <b>≥ 2 sem ×1.1 · ≥ 4 sem ×1.25 · ≥ 8 sem ×1.5</b>.
@@ -1408,7 +1413,7 @@ function renderGuide(){
     <p class="muted" style="margin:0;line-height:1.7">Gagnés par : <b>gate franchie</b> (+1) · <b>daily parfaite 7/7</b> à la clôture (+1 chacune) · <b>bonus hebdo complet</b> (+1).
     Contenu tiré au sort à l'ouverture : 40 % +25 XP · 30 % +50 XP · 15 % +75 XP · 10 % buff ×2 sur une daily du lendemain · 5 % +150 XP (Relique royale).</p>
     <h3 style="margin-top:20px">Perks de stats (palier ${PERK_AT})</h3>
-    <p class="muted" style="margin:0;line-height:1.7">STR → +5 XP/unité sur les weeklies à gain STR · VIT / INT → +2 XP/jour sur les dailies à gain VIT / INT · CHA → +5 XP/unité sur les weeklies à gain CHA · WIS → bonus hebdo à 150 XP.
+    <p class="muted" style="margin:0;line-height:1.7">FOR / SOC / PRO → +5 XP/unité sur les weeklies à gain FOR / SOC / PRO · INT / VOL → +2 XP/jour sur les dailies à gain INT / VOL · SAG → bonus hebdo à 150 XP.
     Actifs automatiquement dans tous les calculs dès le palier atteint (progression dans l'onglet Progression).</p>
     <h3 style="margin-top:20px">Boss à barre de vie</h3>
     <p class="muted" style="margin:0;line-height:1.7">Ajoute des <b>étapes</b> à un boss (✎, une par ligne — ex. paliers 120/130/140/150 kg) : chaque étape cochée porte un coup et fait chuter sa barre de vie. À 0 HP, le boss est vaincu et son XP versée automatiquement.</p>
@@ -1565,7 +1570,7 @@ function weekRolloverCheck(){
 document.getElementById('dreport').addEventListener('click',e=>{if(e.target.id==='dreport')closeReport();});
 function performClose(wid,wk,x){
   S.history.push({weekId:wid, xp:x.final, base:wk.xp, streak:x.streak, mult:x.mult, days:x.dayCounts, nd:x.nd,
-    STR:wk.stats.STR,VIT:wk.stats.VIT,INT:wk.stats.INT,CHA:wk.stats.CHA,WIS:wk.stats.WIS});
+    ...wk.stats});
   S.week.dailies.forEach(d=>d.days=[false,false,false,false,false,false,false]);
   S.week.weeklies.forEach(q=>q.current=0);
   S.week.weekId=isoWeekId(new Date()); // nouvelle semaine active = semaine courante
@@ -1598,14 +1603,12 @@ function editQuest(kind,id){
 function openQuestModal(kind,q){
   const isBoss=kind==='boss';
   const m=document.getElementById('modal');
-  const r=q?q.rewards||{}:{};
+  edInit('quest',q,q&&q.rewards,q&&q.xp);
   m.innerHTML=`<h2 style="font-size:15px">${q?'Modifier':'Nouveau'} ${isBoss?'Boss Fight':'Monthly Quest'}</h2>
     <div class="grid" style="gap:12px">
       <label class="fld">Intitulé<input id="m-label" value="${q?esc(q.label):''}" placeholder="Ex: Casser 100 kg au squat"></label>
-      <label class="fld">XP ${isBoss?'(300–500)':'(défaut 200)'}<input id="m-xp" type="number" value="${q?q.xp:(isBoss?400:200)}"></label>
       ${isBoss?`<label class="fld">Étapes du combat — barre de vie (optionnel, une par ligne)<textarea id="m-steps" style="min-height:72px" placeholder="120 kg&#10;130 kg&#10;140 kg&#10;150 kg">${q&&Array.isArray(q.steps)?esc(q.steps.map(s=>s.label).join('\n')):''}</textarea></label>`:''}
-      <div><div class="dim" style="font-size:12px;margin-bottom:6px">Récompenses de stats</div>
-        <div class="statrewards">${STATS.map(s=>`<label class="fld">${s}<input id="m-r-${s}" type="number" min="0" value="${r[s]||0}"></label>`).join('')}</div></div>
+      ${edHTML()}
     </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${q?`<button class="btn danger sm" id="m-del">Supprimer</button>`:''}
@@ -1616,8 +1619,7 @@ function openQuestModal(kind,q){
   document.getElementById('m-cancel').onclick=closeModal;
   document.getElementById('m-save').onclick=()=>{
     const label=document.getElementById('m-label').value.trim()||'Sans titre';
-    const xp=parseInt(document.getElementById('m-xp').value)||0;
-    const rewards={}; STATS.forEach(s=>{const v=parseInt(document.getElementById('m-r-'+s).value)||0;if(v)rewards[s]=v;});
+    const E=edResult(); const xp=E.xp!==null?E.xp:q.xp; const rewards=E.rew;
     let steps=null;
     if(isBoss){
       const raw=(document.getElementById('m-steps').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -1626,11 +1628,11 @@ function openQuestModal(kind,q){
     }
     const arr=isBoss?S.boss:S.monthly;
     if(q){
-      q.label=label;q.xp=xp;q.rewards=rewards;
+      q.label=label;q.xp=xp;q.rewards=rewards;q.moment=E.moment;
       if(isBoss){ if(steps&&steps.length)q.steps=steps; else delete q.steps; }
     }
     else{
-      const nq={id:uid(),label,xp,rewards,status:'en_cours'};
+      const nq={id:uid(),label,xp,rewards,moment:E.moment,status:'en_cours'};
       if(!isBoss)nq.month=curMonth();
       if(isBoss&&steps&&steps.length)nq.steps=steps;
       arr.push(nq);
@@ -1662,21 +1664,17 @@ function uiConfirm(msg,onYes){
 }
 
 /* ====================== ÉDITEUR DE QUÊTE WEEKLY ====================== */
-const WSTATS=['STR','VIT','INT','CHA','WIS'];
+const WSTATS=STATS;
 function openWeeklyModal(id){
   const q = id ? S.week.weeklies.find(x=>x.id===id) : null;
-  const r = q?(q.statRewards||{}):{};
+  edInit('weekly',q,q&&q.statRewards,q&&q.xpPerUnit);
   const m=document.getElementById('modal');
   m.innerHTML=`<h2 style="font-size:15px">${q?'Modifier':'Nouvelle'} quête weekly</h2>
     <div class="grid" style="gap:12px">
       <label class="fld">Intitulé<input id="wq-label" value="${q?esc(q.label):''}" placeholder="Ex: Méditation"></label>
-      <div class="row">
-        <label class="fld" style="flex:1">XP par unité<input id="wq-xp" type="number" min="0" value="${q?q.xpPerUnit:20}"></label>
-        <label class="fld" style="flex:1">Objectif (seuil)<input id="wq-obj" type="number" min="1" value="${q?(q.objective||1):3}"></label>
-      </div>
-      <div><div class="dim" style="font-size:12px;margin-bottom:6px">Gains de stats (si objectif atteint)</div>
-        <div class="statrewards">${WSTATS.map(s=>`<label class="fld">${s}<input id="wq-r-${s}" type="number" min="0" value="${r[s]||0}"></label>`).join('')}</div></div>
-      <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input id="wq-bonus" type="checkbox" ${q&&q.bonus?'checked':''} style="width:auto"> Compte pour le bonus hebdo (+100 XP, +1 WIS)</label>
+      <label class="fld">Objectif (seuil)<input id="wq-obj" type="number" min="1" value="${q?(q.objective||1):3}"></label>
+      ${edHTML()}
+      <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><input id="wq-bonus" type="checkbox" ${q&&q.bonus?'checked':''} style="width:auto"> Compte pour le bonus hebdo (+100 XP, +1 SAG)</label>
     </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${q?`<button class="btn danger sm" id="wq-del">Supprimer</button>`:''}
@@ -1687,12 +1685,11 @@ function openWeeklyModal(id){
   document.getElementById('wq-cancel').onclick=closeModal;
   document.getElementById('wq-save').onclick=()=>{
     const label=document.getElementById('wq-label').value.trim()||'Quête weekly';
-    const xpPerUnit=parseInt(document.getElementById('wq-xp').value)||0;
+    const E=edResult(); const xpPerUnit=E.xp!==null?E.xp:q.xpPerUnit;
     const objective=Math.max(1,parseInt(document.getElementById('wq-obj').value)||1);
-    const statRewards={}; WSTATS.forEach(s=>{const v=parseInt(document.getElementById('wq-r-'+s).value)||0;if(v)statRewards[s]=v;});
     const bonus=document.getElementById('wq-bonus').checked;
-    if(q){ q.label=label; q.xpPerUnit=xpPerUnit; q.objective=objective; q.statRewards=statRewards; q.bonus=bonus; }
-    else{ S.week.weeklies.push({id:uid(),label,xpPerUnit,objective,statRewards,bonus,current:0}); }
+    if(q){ q.label=label; q.xpPerUnit=xpPerUnit; q.objective=objective; q.statRewards=E.rew; q.moment=E.moment; q.bonus=bonus; }
+    else{ S.week.weeklies.push({id:uid(),label,xpPerUnit,objective,statRewards:E.rew,moment:E.moment,bonus,current:0}); }
     closeModal(); render();
   };
   if(q){document.getElementById('wq-del').onclick=()=>{
@@ -1703,14 +1700,12 @@ function openWeeklyModal(id){
 /* ====================== ÉDITEUR DE QUÊTE DAILY ====================== */
 function openDailyModal(id){
   const q = id ? S.week.dailies.find(x=>x.id===id) : null;
-  const r = q?(q.statRewards||{}):{};
+  edInit('daily',q,q&&q.statRewards,q&&q.xp);
   const m=document.getElementById('modal');
   m.innerHTML=`<h2 style="font-size:15px">${q?'Modifier':'Nouvelle'} quête daily</h2>
     <div class="grid" style="gap:12px">
       <label class="fld">Intitulé<input id="dq-label" value="${q?esc(q.label):''}" placeholder="Ex: Boire 2 L d'eau"></label>
-      <label class="fld">XP par jour validé<input id="dq-xp" type="number" min="0" value="${q?q.xp:15}"></label>
-      <div><div class="dim" style="font-size:12px;margin-bottom:6px">Gains de stats (si ≥ 5 jours dans la semaine)</div>
-        <div class="statrewards">${WSTATS.map(s=>`<label class="fld">${s}<input id="dq-r-${s}" type="number" min="0" value="${r[s]||0}"></label>`).join('')}</div></div>
+      ${edHTML()}
     </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${q?`<button class="btn danger sm" id="dq-del">Supprimer</button>`:''}
@@ -1721,10 +1716,9 @@ function openDailyModal(id){
   document.getElementById('dq-cancel').onclick=closeModal;
   document.getElementById('dq-save').onclick=()=>{
     const label=document.getElementById('dq-label').value.trim()||'Quête daily';
-    const xp=parseInt(document.getElementById('dq-xp').value)||0;
-    const statRewards={}; WSTATS.forEach(s=>{const v=parseInt(document.getElementById('dq-r-'+s).value)||0;if(v)statRewards[s]=v;});
-    if(q){ q.label=label; q.xp=xp; q.statRewards=statRewards; }
-    else{ S.week.dailies.push({id:uid(),label,xp,statRewards,days:[false,false,false,false,false,false,false]}); }
+    const E=edResult(); const xp=E.xp!==null?E.xp:q.xp;
+    if(q){ q.label=label; q.xp=xp; q.statRewards=E.rew; q.moment=E.moment; }
+    else{ S.week.dailies.push({id:uid(),label,xp,statRewards:E.rew,moment:E.moment,days:[false,false,false,false,false,false,false]}); }
     closeModal(); render();
   };
   if(q){document.getElementById('dq-del').onclick=()=>{
@@ -1768,10 +1762,10 @@ function migrateState(){
     if(!Array.isArray(d.days)||d.days.length!==7)d.days=[false,false,false,false,false,false,false];
   });
   [...S.boss,...S.monthly].forEach(q=>{if(!q.id)q.id=uid();});
-  const map={sport:{objective:4,statRewards:{STR:1,VIT:1},bonus:true},
-             post:{objective:3,statRewards:{CHA:1},bonus:true},
-             commerc:{objective:5,statRewards:{INT:1,CHA:1},bonus:true},
-             cardio:{objective:3,statRewards:{STR:1,VIT:1},bonus:false}};
+  const map={sport:{objective:4,statRewards:{FOR:1},bonus:true},
+             post:{objective:3,statRewards:{PRO:1},bonus:true},
+             commerc:{objective:5,statRewards:{PRO:1},bonus:true},
+             cardio:{objective:3,statRewards:{FOR:1},bonus:false}};
   S.week.weeklies.forEach(q=>{
     if(!q.id)q.id=uid();
     stripLuk(q.statRewards);
@@ -1780,6 +1774,18 @@ function migrateState(){
     if(q.statRewards===undefined){ const m=map[q.id]; q.statRewards=m?m.statRewards:{}; }
     if(q.bonus===undefined){ const m=map[q.id]; q.bonus=m?m.bonus:false; }
   });
+  // v8 : 6 compétences remplacent les 5 stats (idempotent)
+  if(!S.v8comp){
+    const DEFC={lecture:['INT,WIS','INT'],stretch:['VIT','FOR'],hk:['CHA,WIS','PRO'],eau:['VIT','FOR'],pas:['STR','FOR'],ecran:['WIS','VOL'],sommeil:['VIT','FOR'],sport:['STR,VIT','FOR'],post:['CHA','PRO'],commerc:['CHA,INT','PRO'],cardio:['STR,VIT','FOR']};
+    S.week.dailies.concat(S.week.weeklies).forEach(q=>{const d=DEFC[q.id];if(d&&q.statRewards&&Object.keys(q.statRewards).sort().join(',')===d[0])q.statRewards={[d[1]]:1};});
+    S.v8comp=true;
+  }
+  const LEG={STR:'FOR',VIT:'FOR',CHA:'SOC',WIS:'SAG'};
+  const remap=o=>{ if(!o||typeof o!=='object')return; Object.keys(LEG).forEach(k=>{ if(k in o){ const v=o[k]||0; delete o[k]; if(v)o[LEG[k]]=(o[LEG[k]]||0)+v; } }); };
+  S.history.forEach(remap);
+  [...S.boss,...S.monthly].forEach(q=>remap(q.rewards));
+  S.week.dailies.concat(S.week.weeklies).forEach(q=>remap(q.statRewards));
+  if(S.vault){ remap(S.vault.stats); if(Array.isArray(S.vault.log))S.vault.log.forEach(e=>remap(e.rewards)); }
   delete S.season; // code Saison retiré en v4
   try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){}
 }
