@@ -412,6 +412,20 @@ input,select,textarea{background:#FBF1DD;border-color:rgba(122,74,43,.4);color:v
 .kpi b,.kpi-val,.player-name,.lvlbadge .num,.rfinal{color:var(--txt);text-shadow:none}
 .lvlbadge{background:radial-gradient(circle at 50% 30%,rgba(255,200,130,.75),rgba(226,153,79,.35) 60%,rgba(255,248,232,.6));border-color:rgba(122,74,43,.4)}
 .FOR{color:#C4561A}.INT{color:#3C6FC4}.VOL{color:#5E6B7C}.SAG{color:#1F8F6E}.SOC{color:#B8892B}.PRO{color:#7B52C4}
+/* ====== AJUSTEMENTS MOBILE : tout doit tenir dans la largeur de l'écran ====== */
+@media(max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  main,header,.screen,.row>*,.panel{min-width:0!important;max-width:100%}
+  header{padding:10px 12px}
+  .panel{padding:16px 12px}
+  .panel table{width:100%;font-size:12px}
+  .panel th,.panel td{padding:7px 3px;overflow-wrap:break-word;word-break:normal}
+  .panel th{font-size:9px!important;letter-spacing:.6px!important;white-space:normal}
+  .panel .pill{font-size:9.5px;padding:2px 6px;white-space:normal;line-height:1.2;max-width:100%}
+  .daily-grid td .day{width:22px;height:22px;margin:1px;font-size:10px;border-radius:6px}
+  .tablewrap{margin:0;padding:0;overflow-x:auto;max-width:100%}
+  .stat-grid,.kpi-grid{min-width:0}
+}
 </style>
 </head>
 <body>
