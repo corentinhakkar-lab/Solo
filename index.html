@@ -426,6 +426,11 @@ input,select,textarea{background:#FBF1DD;border-color:rgba(122,74,43,.4);color:v
   .tablewrap{margin:0;padding:0;overflow-x:auto;max-width:100%}
   .stat-grid,.kpi-grid{min-width:0}
 }
+/* Mobile : les panneaux côte à côte (Statut, Quêtes) s'empilent en pleine largeur */
+@media(max-width:760px){
+  .row:has(>.panel){flex-direction:column;flex-wrap:nowrap}
+  .row>.panel{flex:none!important;width:100%}
+}
 </style>
 </head>
 <body>
