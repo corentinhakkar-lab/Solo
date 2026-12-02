@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#161210">
+<meta name="theme-color" content="#2B2420">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --bg:#161210;
-  --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09);
+  --bg:#2B2420;
+  --glass:rgba(255,255,255,.075); --glass2:rgba(255,255,255,.12);
   --line:rgba(255,255,255,.12); --edge:rgba(255,255,255,.16); --edge2:rgba(240,118,44,.55);
   --txt:#F7F3EC; --mut:#CBC4BA; --dim:#948C81;
   --acc:#F0762C; --acc2:#FFB25E; --ok:#3BCBAB; --warn:#FFA14E; --bad:#ff5f74;
@@ -33,11 +33,11 @@
 html{scrollbar-color:#4a4038 var(--bg)}
 body{margin:0;font-family:var(--fbody);font-size:15px;color:var(--txt);min-height:100vh;overflow-x:hidden;
   background:
-    radial-gradient(1000px 700px at 82% -8%,rgba(240,140,60,.20),transparent 60%),
-    radial-gradient(900px 700px at -8% 12%,rgba(52,86,58,.30),transparent 60%),
+    radial-gradient(1000px 700px at 82% -8%,rgba(240,140,60,.26),transparent 60%),
+    radial-gradient(900px 700px at -8% 12%,rgba(70,110,76,.34),transparent 60%),
     radial-gradient(700px 500px at 12% 96%,rgba(214,120,50,.16),transparent 65%),
     radial-gradient(900px 900px at 55% 115%,rgba(84,58,96,.18),transparent 70%),
-    linear-gradient(180deg,#1B1512,#12100E 55%,#171210);
+    linear-gradient(180deg,#3B322C,#2B2420 55%,#352C27);
   background-attachment:fixed}
 /* bokeh chaud flouté derrière le verre */
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;filter:blur(46px);opacity:.85;
@@ -55,7 +55,7 @@ h1,h2,h3{margin:0 0 .4em}
 
 /* ====== HEADER (barre de verre) ====== */
 header{padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:0;z-index:30;
-  background:rgba(24,19,16,.55);border-bottom:1px solid var(--line);
+  background:rgba(54,45,39,.62);border-bottom:1px solid var(--line);
   -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%)}
 header::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)}
@@ -111,7 +111,7 @@ main{padding:26px 22px 60px;max-width:1180px;margin:0 auto}
 .btn.sm{padding:6px 13px;font-size:11.5px}
 .btn.danger{background:linear-gradient(160deg,rgba(255,95,116,.85),rgba(190,55,75,.85));border-color:rgba(255,255,255,.18);
   box-shadow:0 8px 20px rgba(255,95,116,.28),inset 0 1px 0 rgba(255,255,255,.22)}
-input,select,textarea{font-family:var(--fbody);background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--txt);
+input,select,textarea{font-family:var(--fbody);background:rgba(0,0,0,.16);border:1px solid var(--line);color:var(--txt);
   padding:9px 12px;font-size:14px;border-radius:var(--rs)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(240,118,44,.22)}
 label.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);letter-spacing:.5px}
@@ -156,7 +156,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
 .kpi b{font-family:var(--fhead);font-size:26px;color:#fff}
 
 /* barre XP */
-.xpbar{height:16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);overflow:hidden;position:relative;border-radius:999px;
+.xpbar{height:16px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1);overflow:hidden;position:relative;border-radius:999px;
   box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
 .xpbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2));position:relative;
   transition:width .7s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 14px rgba(240,118,44,.6)}
@@ -213,7 +213,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
 
 /* ====== TOAST ====== */
 .toast{position:fixed;top:78px;left:50%;transform:translate(-50%,-16px);border-radius:18px;overflow:hidden;
-  background:rgba(30,24,20,.72);border:1px solid rgba(255,255,255,.18);color:#fff;min-width:300px;max-width:90vw;z-index:100;
+  background:rgba(60,50,43,.72);border:1px solid rgba(255,255,255,.18);color:#fff;min-width:300px;max-width:90vw;z-index:100;
   opacity:0;pointer-events:none;transition:.3s;
   -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
   box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
@@ -228,7 +228,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
 .modal-bg{position:fixed;inset:0;background:rgba(8,6,5,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   display:none;place-items:center;z-index:60;padding:20px}
 .modal-bg.show{display:grid}
-.modal{background:rgba(32,26,22,.78);border:1px solid rgba(255,255,255,.18);padding:26px;max-width:min(470px,100%);width:100%;min-width:0;max-height:min(86vh,86dvh);overflow-y:auto;border-radius:24px;
+.modal{background:rgba(62,52,45,.78);border:1px solid rgba(255,255,255,.18);padding:26px;max-width:min(470px,100%);width:100%;min-width:0;max-height:min(86vh,86dvh);overflow-y:auto;border-radius:24px;
   -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
   box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);position:relative;animation:modalin .22s ease}
 @keyframes modalin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
@@ -262,7 +262,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
   background:conic-gradient(from 0deg,transparent 0 10deg,rgba(240,118,44,.07) 10deg 14deg,transparent 14deg 30deg,rgba(255,178,94,.06) 30deg 34deg,transparent 34deg 60deg);
   animation:spin 26s linear infinite}
 .lvlup-box{position:relative;text-align:center;padding:50px 70px;border-radius:30px;
-  background:rgba(34,27,22,.72);border:1px solid rgba(255,255,255,.2);
+  background:rgba(62,52,45,.72);border:1px solid rgba(255,255,255,.2);
   -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
   box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(240,118,44,.25),inset 0 1px 0 rgba(255,255,255,.18);
   animation:lvlin .5s cubic-bezier(.2,1.4,.3,1)}
@@ -314,7 +314,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
   animation:flashfx .55s ease-out forwards}
 @keyframes flashfx{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 #boot{position:fixed;inset:0;z-index:400;display:grid;place-items:center;cursor:pointer;
-  background:radial-gradient(900px 600px at 50% 38%,#241A13,#100D0B);transition:opacity .45s}
+  background:radial-gradient(900px 600px at 50% 38%,#4A3A2E,#2B2420);transition:opacity .45s}
 #boot.out{opacity:0;pointer-events:none}
 #boot .bgem{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;margin:0 auto 24px;
   background:linear-gradient(160deg,var(--acc),#D8611C);border:1px solid rgba(255,255,255,.3);
@@ -348,7 +348,7 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
   padding:3px 10px;border-radius:999px;font-weight:800;margin-left:8px;white-space:nowrap}
 
 /* ====== GAMIFICATION v3 : boss HP, coffres, perks, rapport de donjon, heatmap, jours manqués ====== */
-.hpbar{height:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:7px 0 4px;box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
+.hpbar{height:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:7px 0 4px;box-shadow:inset 0 1px 4px rgba(0,0,0,.4)}
 .hpbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff5f74,#ff8a5f);box-shadow:0 0 10px rgba(255,95,116,.5);transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .steprow{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 .stepchip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;cursor:pointer;user-select:none;transition:.15s;
@@ -363,10 +363,10 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
 .perkcard{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);padding:10px 14px;border-radius:14px;margin-bottom:8px}
 .perkcard.locked{opacity:.45}
 .perkcard .tbadge{font-size:18px;flex-shrink:0}
-.perkbar{height:6px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;margin-top:6px}
+.perkbar{height:6px;border-radius:999px;background:rgba(0,0,0,.18);overflow:hidden;margin-top:6px}
 .perkbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .report-box{position:relative;text-align:left;padding:32px 36px;border-radius:30px;max-width:480px;width:calc(100% - 32px);
-  background:rgba(34,27,22,.82);border:1px solid rgba(255,255,255,.2);
+  background:rgba(64,54,47,.82);border:1px solid rgba(255,255,255,.2);
   -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);
   box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(240,118,44,.22),inset 0 1px 0 rgba(255,255,255,.18);
   animation:lvlin .5s cubic-bezier(.2,1.4,.3,1);max-height:88vh;overflow-y:auto}
@@ -392,6 +392,26 @@ tr.curlevel td:last-child{border-radius:0 10px 10px 0}
   .lu-title{font-size:24px;letter-spacing:6px}
   .lu-num{font-size:64px}
 }
+/* ====== THÈME PARCHEMIN (clair, style pixel-art) ====== */
+:root{--bg:#EBD8B9;--glass:rgba(122,74,43,.08);--glass2:rgba(122,74,43,.14);--line:rgba(122,74,43,.28);--edge:rgba(122,74,43,.4);--edge2:rgba(200,101,31,.7);--txt:#3B2314;--mut:#6B4A33;--dim:#8C6F55;--acc:#C8651F;--acc2:#E2994F;--ok:#2E8B57;--warn:#C77B1A;--bad:#B8323A;--str:#C4561A;--vit:#1F8F6E;--int:#3C6FC4;--cha:#B8892B;--wis:#7B52C4}
+html{scrollbar-color:#B98F63 var(--bg)}
+body{background:radial-gradient(900px 600px at 85% -10%,rgba(255,240,210,.95),transparent 60%),radial-gradient(800px 600px at -10% 15%,rgba(150,185,120,.22),transparent 60%),linear-gradient(180deg,#F4E6CE,#EBD8B9 55%,#E5CEA8)}
+body::after{opacity:.3}
+header{background:rgba(244,230,206,.92);border-bottom:2px solid #9A6A43}
+.panel{background:linear-gradient(160deg,#F7E9D0,#F1DFC0);border:2px solid #9A6A43;box-shadow:0 6px 16px rgba(90,50,20,.18),inset 0 0 0 2px rgba(255,255,255,.35)}
+.modal,.toast,.report-box{background:#F4E4C8;border:2px solid #9A6A43;color:var(--txt);box-shadow:0 18px 50px rgba(60,30,10,.35)}
+th,td,.rrow{border-bottom-color:rgba(122,74,43,.18)}
+input,select,textarea{background:#FBF1DD;border-color:rgba(122,74,43,.4);color:var(--txt)}
+.btn.ghost{background:rgba(122,74,43,.1);border-color:rgba(122,74,43,.35);color:var(--mut);box-shadow:none}
+.stat,.tq,.pill,.ed-b,.rankcard,.titlecard,.perkcard,.daily-grid td .day,.stepchip{background:rgba(255,248,232,.6);border-color:rgba(122,74,43,.28);box-shadow:none}
+.stat:hover,.tq:hover,.rankcard.cur,.daily-grid td .day:hover{background:rgba(255,248,232,.95)}
+.tq.done{background:linear-gradient(160deg,rgba(200,101,31,.25),rgba(226,153,79,.18));border-color:rgba(122,74,43,.4)}
+.ed-b.on{background:#FFF3DA;border-color:var(--acc)}
+.xpbar,.hpbar,.perkbar{background:rgba(122,74,43,.18);border-color:rgba(122,74,43,.3);box-shadow:inset 0 2px 4px rgba(90,50,20,.2)}
+.hm i{background:rgba(122,74,43,.14)}
+.kpi b,.kpi-val,.player-name,.lvlbadge .num,.rfinal{color:var(--txt);text-shadow:none}
+.lvlbadge{background:radial-gradient(circle at 50% 30%,rgba(255,200,130,.75),rgba(226,153,79,.35) 60%,rgba(255,248,232,.6));border-color:rgba(122,74,43,.4)}
+.FOR{color:#C4561A}.INT{color:#3C6FC4}.VOL{color:#5E6B7C}.SAG{color:#1F8F6E}.SOC{color:#B8892B}.PRO{color:#7B52C4}
 </style>
 </head>
 <body>
@@ -710,12 +730,12 @@ function claimReward(lv){
 const STORE='solo_leveling_v4'; // v4 : remise à zéro (l'ancienne sauvegarde v3 reste intacte dans le navigateur)
 const STATS=['FOR','INT','VOL','SAG','SOC','PRO'];
 const COMP={
-  FOR:{name:'Force',ic:'🐂',desc:'Santé, mouvement, sport',color:'#FF8A3D'},
-  INT:{name:'Intelligence',ic:'🦉',desc:'Apprentissage, créativité, curiosité',color:'#7FA8FF'},
-  VOL:{name:'Volonté',ic:'🐺',desc:'Motivation, discipline, concentration',color:'#9AA5B5'},
-  SAG:{name:'Sagesse',ic:'🦌',desc:'Introspection, calme, gratitude',color:'#35CBA8'},
-  SOC:{name:'Social',ic:'🦁',desc:'Relations, amitié, famille',color:'#E4C98F'},
-  PRO:{name:'Prospérité',ic:'🦅',desc:'Projets, finances, ambition',color:'#A98BE8'}
+  FOR:{name:'Force',ic:'🐂',desc:'Santé, mouvement, sport',color:'#C4561A'},
+  INT:{name:'Intelligence',ic:'🦉',desc:'Apprentissage, créativité, curiosité',color:'#3C6FC4'},
+  VOL:{name:'Volonté',ic:'🐺',desc:'Motivation, discipline, concentration',color:'#5E6B7C'},
+  SAG:{name:'Sagesse',ic:'🦌',desc:'Introspection, calme, gratitude',color:'#1F8F6E'},
+  SOC:{name:'Social',ic:'🦁',desc:'Relations, amitié, famille',color:'#B8892B'},
+  PRO:{name:'Prospérité',ic:'🦅',desc:'Projets, finances, ambition',color:'#7B52C4'}
 };
 function cn(k){return COMP[k]?COMP[k].name:k;}
 function zeroStats(){const o={};STATS.forEach(k=>o[k]=0);return o;}
@@ -725,23 +745,34 @@ const MOMENTS=[{k:'matin',name:'Matin',hrs:'6h – 12h',ic:'🐓'},{k:'midi',nam
 let ED=null;
 function nearestDiff(kind,xp){const t=DIFF_XP[kind];let b=0;t.forEach((v,i)=>{if(Math.abs(v-xp)<Math.abs(t[b]-xp))b=i;});return b+1;}
 function primaryComp(o){const k=Object.keys(o||{}).filter(x=>o[x]&&COMP[x]).sort((a,b)=>o[b]-o[a]);return k[0]||null;}
-function edInit(kind,q,rew,xp){const pc=primaryComp(rew);ED={kind,diff:(q&&xp)?nearestDiff(kind,xp):3,touched:!q,curXp:xp||0,moment:(q&&q.moment)||'any',comp:pc,orig:pc,origRew:rew||{}};}
-function edSet(k,v){if(k==='diff'){ED.diff=v;ED.touched=true;}else if(k==='comp'){ED.comp=(ED.comp===v)?null:v;}else ED.moment=v;const b=document.getElementById('ed-box');if(b)b.innerHTML=edInner();}
+function compsOf(o){return Object.keys(o||{}).filter(x=>o[x]&&COMP[x]);}
+function edInit(kind,q,rew,xp){const cs=compsOf(rew);ED={kind,diff:(q&&xp)?nearestDiff(kind,xp):3,touched:!q,curXp:xp||0,moment:(q&&q.moment)||'any',comps:cs.slice(),orig:cs.slice(),origRew:rew||{}};}
+function edSet(k,v){
+  if(k==='diff'){ED.diff=v;ED.touched=true;}
+  else if(k==='comp'){const i=ED.comps.indexOf(v);if(i>=0)ED.comps.splice(i,1);else ED.comps.push(v);}
+  else if(k==='all'){ED.comps=(ED.comps.length===STATS.length)?[]:STATS.slice();}
+  else ED.moment=v;
+  const b=document.getElementById('ed-box');if(b)b.innerHTML=edInner();
+}
 function edInner(){
-  const xps=DIFF_XP[ED.kind],D=DIFFS[ED.diff-1],mo=MOMENTS.find(x=>x.k===ED.moment)||MOMENTS[4],c=ED.comp?COMP[ED.comp]:null;
+  const xps=DIFF_XP[ED.kind],D=DIFFS[ED.diff-1],mo=MOMENTS.find(x=>x.k===ED.moment)||MOMENTS[4],cs=ED.comps;
   const xpTxt=ED.touched?('+'+xps[ED.diff-1]+' XP'):(ED.curXp+' XP actuels');
   const sec=(t,r,sub,items)=>`<div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:13px">${t}</b><span style="font-size:13px">${r}</span></div><div class="dim" style="font-size:11px;margin:2px 0 6px">${sub}</div><div class="ed-row">${items}</div></div>`;
   const dI=DIFFS.map((x,i)=>`<button type="button" class="ed-b${ED.diff===i+1?' on':''}" onclick="edSet('diff',${i+1})" title="${x.name} · +${xps[i]} XP">${x.ic}</button>`).join('');
   const mI=MOMENTS.map(x=>`<button type="button" class="ed-b${ED.moment===x.k?' on':''}" onclick="edSet('moment','${x.k}')" title="${x.name}">${x.ic}</button>`).join('');
-  const cI=STATS.map(k=>`<button type="button" class="ed-b${ED.comp===k?' on':''}" onclick="edSet('comp','${k}')" title="${COMP[k].name}"${ED.comp===k?` style="border-color:${COMP[k].color}"`:''}>${COMP[k].ic}<span class="${k}" style="display:block;font-size:9px;letter-spacing:1px">${k}</span></button>`).join('');
-  const hint=ED.kind==='daily'?'+1 si ≥ 5 jours dans la semaine':ED.kind==='weekly'?'+1 si objectif atteint':'+'+(ED.diff>=4?2:1)+' à la validation';
+  const cI=STATS.map(k=>`<button type="button" class="ed-b${cs.includes(k)?' on':''}" onclick="edSet('comp','${k}')" title="${COMP[k].name}"${cs.includes(k)?` style="border-color:${COMP[k].color}"`:''}>${COMP[k].ic}<span class="${k}" style="display:block;font-size:9px;letter-spacing:1px">${k}</span></button>`).join('');
+  const n=(ED.kind==='quest'&&ED.diff>=4)?2:1;
+  const hint=(ED.kind==='daily'?'+1 par compétence si ≥ 5 jours dans la semaine':ED.kind==='weekly'?'+1 par compétence si objectif atteint':'+'+n+' par compétence à la validation');
+  const right=cs.length===0?'Aucune':cs.length===1?COMP[cs[0]].name:cs.length===STATS.length?'Toutes (6)':cs.length+' compétences';
+  const sub=cs.length===0?'Choisis une ou plusieurs compétences':cs.map(c=>COMP[c].name).join(' · ')+' — '+hint;
   return sec('Difficulté',D.name+' '+xpTxt,D.eff+(ED.kind==='daily'?' · par jour validé':ED.kind==='weekly'?' · par unité':''),dI)
     +sec('Moment de la journée',mo.name,mo.hrs,mI)
-    +sec('Compétence',c?c.name:'Aucune',c?c.desc+' · '+hint:'Choisis la compétence principale (re-clic pour retirer)',cI);
+    +sec('Compétences',right,sub,cI)
+    +`<button type="button" class="btn ghost sm" style="justify-self:start" onclick="edSet('all')">${cs.length===STATS.length?'Tout retirer':'Tout sélectionner'}</button>`;
 }
 function edHTML(){return `<div id="ed-box" style="display:grid;gap:14px">${edInner()}</div>`;}
-function edResult(){const n=(ED.kind==='quest'&&ED.diff>=4)?2:1;const rew=(ED.comp===ED.orig)?Object.assign({},ED.origRew):(ED.comp?{[ED.comp]:n}:{});return {xp:ED.touched?DIFF_XP[ED.kind][ED.diff-1]:null,moment:ED.moment,rew};}
-function bdg(q,rew){const c=primaryComp(rew),m=MOMENTS.find(x=>x.k===q.moment),mi=(m&&m.k!=='any')?m.ic:'';const t=mi+(c?COMP[c].ic:'');return t?` <span class="bdg" title="${mi?m.name:''}${c?' · '+COMP[c].name:''}">${t}</span>`:'';}
+function edResult(){const n=(ED.kind==='quest'&&ED.diff>=4)?2:1;const same=ED.orig.length===ED.comps.length&&ED.orig.every(c=>ED.comps.includes(c));const rew=same?Object.assign({},ED.origRew):Object.fromEntries(ED.comps.map(c=>[c,n]));return {xp:ED.touched?DIFF_XP[ED.kind][ED.diff-1]:null,moment:ED.moment,rew};}
+function bdg(q,rew){const cs=compsOf(rew),m=MOMENTS.find(x=>x.k===q.moment),mi=(m&&m.k!=='any')?m.ic:'';const t=mi+cs.map(c=>COMP[c].ic).join('');return t?` <span class="bdg" title="${mi?m.name:''}${cs.length?' · '+cs.map(c=>COMP[c].name).join(', '):''}">${t}</span>`:'';}
 function emptyWeek(){
   return {
     weekId: isoWeekId(new Date()),
@@ -998,7 +1029,7 @@ function renderDashboard(){
   bar.style.background='linear-gradient(90deg,'+_rc+'cc,'+_rc+')';
   document.getElementById('d-xpinfo').textContent=info;
   const ring=document.getElementById('d-xpring');
-  if(ring)ring.style.background='conic-gradient('+_rc+' '+pct.toFixed(1)+'%, rgba(255,255,255,.07) 0)';
+  if(ring)ring.style.background='conic-gradient('+_rc+' '+pct.toFixed(1)+'%, rgba(122,74,43,.15) 0)';
   const sk=document.getElementById('d-streak');
   if(sk){const n=(S.streak&&S.streak.count)||0;sk.style.display=n>0?'':'none';sk.textContent='🔥 '+n+' J';}
   const wsk=document.getElementById('d-wstreak');
@@ -1086,7 +1117,8 @@ function renderToday(){
   const dayNames=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
   const lb=document.getElementById('d-todaylabel');
   if(lb)lb.textContent='· '+dayNames[todayIdx];
-  el.innerHTML=S.week.dailies.map((d,di)=>{
+  const mrank=q=>{const i=MOMENTS.findIndex(x=>x.k===q.moment);return i<0?MOMENTS.length-1:i;};
+  el.innerHTML=S.week.dailies.map((d,di)=>({d,di})).sort((a,b)=>mrank(a.d)-mrank(b.d)||a.di-b.di).map(({d,di})=>{
     const v=d.days[todayIdx];
     return `<button class="tq ${v===true?'done':(v==='ko'?'fail':'')}" onclick="toggleDay(${di},${todayIdx})">
       <span class="tq-check">${v===true?'✓':(v==='ko'?'✕':'')}</span>
@@ -1132,9 +1164,9 @@ function drawRadar(cs){
   for(let g=1;g<=4;g++){
     ctx.beginPath();
     for(let i=0;i<=N;i++){const[x,y]=pt(i%N,R*g/4); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-    ctx.strokeStyle='rgba(255,255,255,'+(g===4?'.28':'.10')+')';ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle='rgba(122,74,43,'+(g===4?'.45':'.20')+')';ctx.lineWidth=1;ctx.stroke();
   }
-  for(let i=0;i<N;i++){const[x,y]=pt(i,R);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle='rgba(255,255,255,.10)';ctx.stroke();}
+  for(let i=0;i<N;i++){const[x,y]=pt(i,R);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle='rgba(122,74,43,.25)';ctx.stroke();}
   // surface
   ctx.beginPath();
   for(let i=0;i<=N;i++){const v=vals[i%N];const[x,y]=pt(i%N,R*Math.max(.04,v/max)); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
@@ -1787,6 +1819,28 @@ function migrateState(){
   [...S.boss,...S.monthly].forEach(q=>remap(q.rewards));
   S.week.dailies.concat(S.week.weeklies).forEach(q=>remap(q.statRewards));
   if(S.vault){ remap(S.vault.stats); if(Array.isArray(S.vault.log))S.vault.log.forEach(e=>remap(e.rewards)); }
+  // Seed : les 20 quêtes quotidiennes/hebdo de Corentin (une seule fois, seulement si aucune quête n'existe)
+  const BONUS_W=['Séances de rééducation / kiné','Séances de renforcement adaptées','Publier du contenu CHK','Travailler sur le développement commercial CHK','Réaliser une activité familiale dédiée'];
+  if(!S.seed30){
+    if(S.week.dailies.length===0&&S.week.weeklies.length===0){
+      [['Réaliser mes exercices de mobilité / kiné prescrits',20,'FOR'],['Effectuer 15 min d\'activité physique adaptée',20,'FOR'],['Boire 2,5 L d\'eau minimum',10,'FOR'],['Consacrer 20 min à CHK',30,'PRO'],['Apprendre quelque chose pendant 20 min',20,'INT'],['Lire 10 pages d\'un livre',10,'INT'],['Réaliser 10 min de méditation ou respiration',20,'SAG'],['Écrire mon bilan de la journée',10,'SAG'],['Consacrer 30 min de qualité à ma famille, sans téléphone',20,'SOC'],['Accomplir une tâche importante que je repousse',30,'VOL']]
+        .forEach(([label,xp,c])=>S.week.dailies.push({id:uid(),label,xp,statRewards:{[c]:1},moment:'any',days:[false,false,false,false,false,false,false]}));
+      [['Séances de rééducation / kiné',3,30,'FOR'],['Séances de renforcement adaptées',3,30,'FOR'],['Faire un bilan de progression physique',1,20,'FOR'],['Publier du contenu CHK',3,40,'PRO'],['Travailler sur le développement commercial CHK',5,30,'PRO'],['Développer une nouvelle compétence',2,30,'INT'],['Lire ou étudier pendant 2 heures au total',2,20,'INT'],['Réaliser une activité familiale dédiée',2,30,'SOC'],['Faire un bilan personnel approfondi',1,30,'SAG'],['Planifier la semaine suivante',1,20,'VOL']]
+        .forEach(([label,objective,xpPerUnit,c])=>S.week.weeklies.push({id:uid(),label,objective,xpPerUnit,statRewards:{[c]:1},moment:'any',bonus:BONUS_W.includes(label),current:0}));
+    }
+    S.seed30=true;
+  }
+  // Seed 2 : 10 monthly + 10 boss fights (une seule fois, seulement si aucune n'existe)
+  if(!S.seedMB){
+    if(S.monthly.length===0&&S.boss.length===0){
+      [['Effectuer 8 séances de rééducation selon les consignes du kiné',200,{FOR:1}],['Réaliser 8 séances de renforcement autorisées',200,{FOR:1}],['Publier 8 contenus CHK',300,{PRO:1}],['Réaliser 12 actions commerciales pour développer CHK',300,{PRO:1}],['Consacrer 20 heures à CHK Coaching',300,{PRO:1}],['Lire 100 pages dans le mois',150,{INT:1}],['Suivre 4 heures de formation ou d\'apprentissage',200,{INT:1}],['Effectuer 20 séances de méditation de 10 minutes minimum',200,{SAG:1}],['Organiser 4 moments dédiés à la famille, sans téléphone',200,{SOC:1}],['Faire 4 bilans personnels hebdomadaires écrits',200,{VOL:1}]]
+        .forEach(([label,xp,rewards])=>S.monthly.push({id:uid(),label,xp,rewards,moment:'any',status:'en_cours',month:curMonth()}));
+      [['Retrouver une marche fonctionnelle et autonome, validée par le kiné',400,{FOR:2,VOL:1}],['Réussir une marche continue de 30 minutes sans aide, avec validation du kiné',400,{FOR:2,VOL:1}],['Obtenir les 3 premiers clients payants pour CHK Coaching',400,{PRO:2,VOL:1}],['Atteindre 1 000 € de chiffre d\'affaires sur un mois avec CHK',500,{PRO:3,VOL:1}],['Mettre en ligne le tunnel d\'inscription à ton programme gratuit et recevoir le premier inscrit',300,{PRO:2,INT:1}],['Atteindre 500 abonnés sur le compte CHK',300,{PRO:2,VOL:1}],['Publier 30 contenus éducatifs sur le coaching et la musculation',400,{INT:2,PRO:1}],['Terminer 5 livres de développement personnel, stratégie ou apprentissage',300,{INT:2,SAG:1}],['Réaliser 30 jours consécutifs de méditation, au moins 10 minutes par jour',400,{SAG:2,VOL:1}],['Atteindre 3 000 € nets mensuels grâce à CHK Coaching',500,{PRO:3,VOL:2}]]
+        .forEach(([label,xp,rewards])=>S.boss.push({id:uid(),label,xp,rewards,moment:'any',status:'en_cours'}));
+    }
+    S.seedMB=true;
+  }
+  if(!S.seedBonus){ S.week.weeklies.forEach(q=>{if(BONUS_W.includes(q.label))q.bonus=true;}); S.seedBonus=true; }
   delete S.season; // code Saison retiré en v4
   try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){}
 }
