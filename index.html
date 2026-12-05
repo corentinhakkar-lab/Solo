@@ -812,7 +812,7 @@ function edInner(){
 }
 function edHTML(){return `<div id="ed-box" style="display:grid;gap:14px">${edInner()}</div>`;}
 function edResult(){const n=(ED.kind==='quest'&&ED.diff>=4)?2:1;const same=ED.orig.length===ED.comps.length&&ED.orig.every(c=>ED.comps.includes(c));const rew=same?Object.assign({},ED.origRew):Object.fromEntries(ED.comps.map(c=>[c,n]));return {xp:ED.touched?DIFF_XP[ED.kind][ED.diff-1]:null,moment:ED.moment,rew};}
-function bdg(q,rew){const cs=compsOf(rew),m=MOMENTS.find(x=>x.k===q.moment),mi=(m&&m.k!=='any')?m.ic:'';const t=(q.paused?'⏸':'')+mi+cs.map(c=>COMP[c].ic).join('');return t?` <span class="bdg" title="${mi?m.name:''}${cs.length?' · '+cs.map(c=>COMP[c].name).join(', '):''}">${t}</span>`:'';}
+function bdg(q,rew){const cs=compsOf(rew),m=MOMENTS.find(x=>x.k===q.moment),mi=(m&&m.k!=='any')?m.ic:'';const t=(q.paused?'⏸':'')+mi+cs.map(c=>COMP[c].ic).join('')+(q.link?'🔗':'');return t?` <span class="bdg" title="${mi?m.name:''}${cs.length?' · '+cs.map(c=>COMP[c].name).join(', '):''}">${t}</span>`:'';}
 function emptyWeek(){
   return {
     weekId: isoWeekId(new Date()),
@@ -1503,6 +1503,7 @@ function renderGuide(){
 }
 
 /* ====================== ACTIONS ====================== */
+function linkBump(id,i,dl){const t=new Date(),idx=(t.getDay()+6)%7,dt=new Date(t);dt.setDate(t.getDate()-idx+i);if(dt.getMonth()!==t.getMonth())return;[...S.monthly,...S.boss].forEach(q=>{if(q.link===id&&q.status==='en_cours')q.cur=Math.max(0,(q.cur||0)+dl);});}
 function toggleDay(di,i){
   const d=S.week.dailies[di];
   const cur=d.days[i];
@@ -1511,6 +1512,7 @@ function toggleDay(di,i){
   const next = _isPast ? (cur===true ? 'ko' : true)
                        : (cur===true ? 'ko' : (cur==='ko' ? false : true));
   d.days[i]=next;
+  if(next===true&&cur!==true)linkBump(d.id,i,1); else if(cur===true&&next!==true)linkBump(d.id,i,-1);
   sfx(next===true?'tick':'untick');
   if(next===true){
     let gain=d.xp;
@@ -1687,6 +1689,7 @@ function openQuestModal(kind,q){
       ${isBoss?`<label class="fld">Étapes du combat — barre de vie (optionnel, une par ligne)<textarea id="m-steps" style="min-height:72px" placeholder="120 kg&#10;130 kg&#10;140 kg&#10;150 kg">${q&&Array.isArray(q.steps)?esc(q.steps.map(s=>s.label).join('\n')):''}</textarea></label>`:''}
       ${edHTML()}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><label class="fld">Objectif chiffré<input id="m-tg" type="number" min="0" value="${q&&q.target?q.target:''}" placeholder="ex: 100"></label><label class="fld">Unité<input id="m-un" value="${q&&q.unit?esc(q.unit):''}" placeholder="pages"></label><label class="fld">Actuel<input id="m-cur" type="number" min="0" value="${q&&q.cur?q.cur:0}"></label></div>
+      <label class="fld">🔗 Lier à une daily (+1 automatique à chaque validation)<select id="m-link"><option value="">Aucune</option>${S.week.dailies.map(d=>`<option value="${d.id}"${q&&q.link===d.id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></label>
     </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${q?`<button class="btn danger sm" id="m-del">Supprimer</button>`:''}
@@ -1698,7 +1701,7 @@ function openQuestModal(kind,q){
   document.getElementById('m-save').onclick=()=>{
     const label=document.getElementById('m-label').value.trim()||'Sans titre';
     const E=edResult(); const xp=E.xp!==null?E.xp:q.xp; const rewards=E.rew;
-    const tg=Math.max(0,parseInt(document.getElementById('m-tg').value)||0),un=document.getElementById('m-un').value.trim(),cur=Math.max(0,parseFloat(document.getElementById('m-cur').value)||0);
+    const tg=Math.max(0,parseInt(document.getElementById('m-tg').value)||0),un=document.getElementById('m-un').value.trim(),cur=Math.max(0,parseFloat(document.getElementById('m-cur').value)||0);const lk=document.getElementById('m-link').value;
     let steps=null;
     if(isBoss){
       const raw=(document.getElementById('m-steps').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
@@ -1707,11 +1710,11 @@ function openQuestModal(kind,q){
     }
     const arr=isBoss?S.boss:S.monthly;
     if(q){
-      q.label=label;q.xp=xp;q.rewards=rewards;q.moment=E.moment;q.target=tg;q.unit=un;q.cur=cur;
+      q.label=label;q.xp=xp;q.rewards=rewards;q.moment=E.moment;q.target=tg;q.unit=un;q.cur=cur;if(lk)q.link=lk;else delete q.link;
       if(isBoss){ if(steps&&steps.length)q.steps=steps; else delete q.steps; }
     }
     else{
-      const nq={id:uid(),label,xp,rewards,moment:E.moment,status:'en_cours',target:tg,unit:un,cur:cur};
+      const nq={id:uid(),label,xp,rewards,moment:E.moment,status:'en_cours',target:tg,unit:un,cur:cur};if(lk)nq.link=lk;
       if(!isBoss)nq.month=curMonth();
       if(isBoss&&steps&&steps.length)nq.steps=steps;
       arr.push(nq);
@@ -1894,6 +1897,31 @@ function migrateState(){
     S.seedTargets=true;
   }
   if(!S.seedBonus){ S.week.weeklies.forEach(q=>{if(BONUS_W.includes(q.label))q.bonus=true;}); S.seedBonus=true; }
+  // v2 : système recentré (7 dailies = habitudes, 5 weeklies = résultats, 3 bonus) — appliqué une seule fois
+  if(!S.seedV2){
+    S.week.dailies=[['Réaliser mes exercices de mobilité / kiné prescrits',20,'FOR'],['Consacrer 20 min à CHK',30,'PRO'],['Apprendre ou lire pendant 20 min',20,'INT'],['Réaliser 10 min de méditation ou respiration',20,'SAG'],['Écrire mon bilan de la journée',10,'SAG'],['Consacrer 30 min de qualité à ma famille, sans téléphone',20,'SOC'],['Accomplir une tâche importante que je repousse',30,'VOL']]
+      .map(([label,xp,c])=>({id:uid(),label,xp,statRewards:{[c]:1},moment:'any',days:[false,false,false,false,false,false,false]}));
+    S.week.weeklies=[['Faire le point sur ma progression avec le kiné',1,30,'FOR',true],['Séances de renforcement adaptées',3,30,'FOR',true],['Publier du contenu CHK',3,40,'PRO',true],['Réaliser une activité familiale dédiée',1,30,'SOC',false],['Bilan personnel approfondi et planification de la semaine suivante',1,30,'SAG',false]]
+      .map(([label,objective,xpPerUnit,c,bonus])=>({id:uid(),label,objective,xpPerUnit,statRewards:{[c]:1},moment:'any',bonus,current:0}));
+    S.seedV2=true;
+  }
+  // Précision de comptage : une séance ne compte qu'une seule fois (rééducation OU renforcement) — appliquée une seule fois
+  if(!S.seedClar){
+    const R='Effectuer 8 séances de rééducation selon les consignes du kiné',F='Réaliser 8 séances de renforcement autorisées',W='Séances de renforcement adaptées';
+    S.monthly.forEach(q=>{
+      if(q.label===R)q.label=R+' (une séance ne compte qu\'une fois, même si elle inclut du renforcement)';
+      if(q.label===F)q.label=F+' (hors séances déjà comptées en rééducation)';
+    });
+    S.week.weeklies.forEach(q=>{if(q.label===W)q.label=W+' (hors séances déjà comptées en rééducation)';});
+    S.seedClar=true;
+  }
+  // Lien automatique : méditation quotidienne → compteur mensuel de méditation (une seule fois)
+  if(!S.seedLink){
+    const dm=S.week.dailies.find(d=>d.label.startsWith('Réaliser 10 min de méditation'));
+    const mm=S.monthly.find(q=>q.label.startsWith('Effectuer 20 séances de méditation'));
+    if(dm&&mm){mm.link=dm.id;if(!mm.target){mm.target=20;mm.unit='séances';}}
+    S.seedLink=true;
+  }
   delete S.season; // code Saison retiré en v4
   try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){}
 }
