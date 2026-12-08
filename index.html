@@ -447,6 +447,10 @@ input,select,textarea{background:#FBF1DD;border-color:rgba(122,74,43,.4);color:v
   nav::-webkit-scrollbar{display:none}
   nav button{padding:7px 11px;font-size:11px;letter-spacing:1.2px;white-space:nowrap;flex:0 0 auto}
 }
+.cgrid{display:grid;grid-template-columns:54px repeat(7,1fr);gap:4px;align-items:center;text-align:center;margin:10px 0}
+.cc{border:1px solid rgba(122,74,43,.25);border-radius:8px;padding:7px 0;font-size:11px;background:rgba(122,74,43,.08);color:var(--mut);cursor:pointer;font-family:inherit}
+.cc.l1{background:rgba(200,101,31,.2)}.cc.l2{background:rgba(200,101,31,.4);color:var(--txt)}.cc.l3{background:rgba(200,101,31,.65);color:#fff}.cc.l4{background:var(--acc);color:#fff;font-weight:700}
+.cc.sel{outline:2px solid var(--txt)}.cc.fut{border:none;background:none;cursor:default;opacity:.4;padding:7px 0}
 </style>
 </head>
 <body>
@@ -602,8 +606,10 @@ input,select,textarea{background:#FBF1DD;border-color:rgba(122,74,43,.4);color:v
     <div id="h-empty" class="dim" style="text-align:center;padding:30px">Aucune semaine archivée. Clôture une semaine depuis « Quêtes ».</div>
   </div>
   <div class="panel" style="margin-bottom:16px"><h3>Constance — jours validés par semaine</h3>
-    <div class="hm" id="h-heat"></div>
-    <div class="hmlabels" id="h-heatlab"></div>
+    <div class="dim" style="font-size:12px">Chaque case = nombre de dailies validées ce jour-là (ex. 5/7). Touche une case pour voir lesquelles.</div>
+    <div id="h-heat"></div>
+    <div id="h-detail"></div>
+    <div id="h-perq"></div>
   </div>
   <div class="panel"><h3>Archive hebdomadaire</h3>
     <div class="tablewrap"><table><thead><tr><th>Semaine</th><th>XP</th><th>🔥</th><th class="FOR">Force</th><th class="INT">Intelligence</th><th class="VOL">Volonté</th><th class="SAG">Sagesse</th><th class="SOC">Social</th><th class="PRO">Prospérité</th><th></th></tr></thead>
@@ -1429,22 +1435,7 @@ function renderHistory(){
     const scope = n===1 ? 'Calcul sur la semaine archivée' : `Calculs sur les ${n} semaines archivées`;
     if(method)method.innerHTML=`${scope} · Moyenne = XP total ÷ nb semaines · Écart = XP dernière semaine − XP avant-dernière semaine (les deux dernières lignes de l'archive).`;
   }
-  const hm=document.getElementById('h-heat'), hml=document.getElementById('h-heatlab');
-  if(hm){
-    const rows=h.filter(r=>Array.isArray(r.days)&&r.nd);
-    if(!rows.length){
-      hm.innerHTML='';
-      if(hml)hml.innerHTML='<span>Les jours validés seront archivés ici à partir de ta prochaine clôture de semaine — ta discipline deviendra visible sur des mois.</span>';
-    } else {
-      const dn=['L','M','M','J','V','S','D'];
-      hm.innerHTML=rows.map(r=>r.days.map((n,i)=>{
-        const ratio=r.nd?n/r.nd:0;
-        const lv=n===0?0:(ratio>=1?4:(ratio>=.75?3:(ratio>=.5?2:1)));
-        return `<i class="${lv?'l'+lv:''}" title="${r.weekId} · ${dn[i]} : ${n}/${r.nd} dailies validées"></i>`;
-      }).join('')).join('');
-      if(hml)hml.innerHTML=rows.map(r=>{const p=(r.weekId||'').split('-S')[1];return '<span>'+(p?'S'+p:esc(r.weekId))+'</span>';}).join('');
-    }
-  }
+  renderConstance(h);
   document.getElementById('h-table').innerHTML = h.length? h.map((r,i)=>{
     const stk=r.streak?('🔥'+r.streak+((r.mult||1)>1?' <span class="dim">×'+r.mult+'</span>':'')):'<span class="dim">—</span>';
     const xpcell=(r.mult||1)>1?`<b>${fmt(r.xp)}</b> <span class="dim" style="font-size:11px">(${fmt(weekBase(r))})</span>`:`<b>${fmt(r.xp)}</b>`;
@@ -1652,8 +1643,49 @@ function weekRolloverCheck(){
   document.getElementById('wr-close').onclick=()=>{ closeModal(); openReport(); };
 }
 document.getElementById('dreport').addEventListener('click',e=>{if(e.target.id==='dreport')closeReport();});
+let CONST_SEL=null;
+function renderConstance(h){
+  const hm=document.getElementById('h-heat');if(!hm)return;
+  const dt=document.getElementById('h-detail'),pq=document.getElementById('h-perq');
+  const cur=S.week,isCur=cur.weekId===isoWeekId(new Date()),todayI=isCur?((new Date().getDay()+6)%7):6;
+  const rows=[{id:cur.weekId,cur:true,nd:cur.dailies.filter(d=>!d.paused).length,days:[0,1,2,3,4,5,6].map(i=>cur.dailies.filter(d=>d.days[i]===true).length),dq:[0,1,2,3,4,5,6].map(i=>cur.dailies.filter(d=>d.days[i]===true).map(d=>d.label)),dl:cur.dailies.map(d=>d.label)}];
+  h.slice().reverse().filter(r=>Array.isArray(r.days)&&r.nd).slice(0,11).forEach(r=>rows.push({id:r.weekId,cur:false,nd:r.nd,days:r.days,dq:r.dq||null,dl:r.dl||null}));
+  const lv=(n,nd)=>n===0?0:(n>=nd?4:(n/nd>=.75?3:(n/nd>=.5?2:1)));
+  let html='<div class="cgrid"><span></span>'+['L','M','M','J','V','S','D'].map(x=>`<span class="dim">${x}</span>`).join('');
+  rows.forEach((r,ri)=>{
+    const p=(r.id||'').split('-S')[1];
+    html+=`<span class="dim" style="font-size:11px;text-align:right">${r.cur?'En cours':(p?'S'+p:'')}</span>`;
+    for(let i=0;i<7;i++){
+      if(r.cur&&i>todayI){html+='<span class="cc fut">·</span>';continue;}
+      const sel=CONST_SEL&&CONST_SEL[0]===ri&&CONST_SEL[1]===i?' sel':'';
+      html+=`<button type="button" class="cc l${lv(r.days[i],r.nd)}${sel}" onclick="constDetail(${ri},${i})">${r.days[i]}/${r.nd}</button>`;
+    }
+  });
+  hm.innerHTML=html+'</div>';
+  if(dt){
+    if(!CONST_SEL||!rows[CONST_SEL[0]]){dt.innerHTML='';}
+    else{
+      const r=rows[CONST_SEL[0]],i=CONST_SEL[1],mon=mondayOfWeekId(r.id);
+      const lab=mon?new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):('Jour '+(i+1));
+      let body;
+      if(r.dq&&r.dl){
+        const ok=r.dq[i],ko=r.dl.filter(l=>!ok.includes(l));
+        body=ok.map(l=>`<div>✅ ${esc(l)}</div>`).join('')+ko.map(l=>`<div class="dim">⬜ ${esc(l)}</div>`).join('');
+      }else body='<div class="dim">Le détail des quêtes n\'a pas été conservé pour cette semaine (seul le nombre l\'était).</div>';
+      dt.innerHTML=`<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,248,232,.6);font-size:13px;line-height:1.6"><b style="text-transform:capitalize">${lab}</b> — ${r.days[i]}/${r.nd}${body}</div>`;
+    }
+  }
+  if(pq){
+    const st={};
+    rows.forEach(r=>{if(!r.dq||!r.dl)return;const n=r.cur?todayI+1:7;r.dl.forEach(l=>{const o=st[l]||(st[l]={d:0,t:0});o.t+=n;for(let i=0;i<n;i++)if(r.dq[i].includes(l))o.d++;});});
+    const list=Object.entries(st).map(([l,o])=>({l,p:Math.round(100*o.d/Math.max(1,o.t)),d:o.d,t:o.t})).sort((a,b)=>b.p-a.p);
+    pq.innerHTML=list.length?`<div style="margin-top:14px"><b style="font-size:13px">Constance par quête</b><div class="dim" style="font-size:11px;margin-bottom:6px">Sur les semaines dont le détail est conservé</div>`+list.map(x=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span>${esc(x.l)}</span><b>${x.p}% <span class="dim">(${x.d}/${x.t})</span></b></div><div style="height:6px;border-radius:4px;background:rgba(122,74,43,.15)"><div style="width:${x.p}%;height:100%;border-radius:4px;background:var(--acc)"></div></div></div>`).join('')+'</div>':'';
+  }
+}
+function constDetail(ri,i){CONST_SEL=(CONST_SEL&&CONST_SEL[0]===ri&&CONST_SEL[1]===i)?null:[ri,i];renderConstance(S.history);}
 function performClose(wid,wk,x){
   S.history.push({weekId:wid, xp:x.final, base:wk.xp, streak:x.streak, mult:x.mult, days:x.dayCounts, nd:x.nd,
+    dq:[0,1,2,3,4,5,6].map(i=>S.week.dailies.filter(d=>d.days[i]===true).map(d=>d.label)), dl:S.week.dailies.map(d=>d.label),
     ...wk.stats});
   S.week.dailies.forEach(d=>d.days=[false,false,false,false,false,false,false]);
   S.week.weeklies.forEach(q=>q.current=0);
