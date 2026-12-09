@@ -1497,9 +1497,10 @@ function renderGuide(){
 function mondayOfWeekId(id){const m=/^(\d{4})-S(\d{2})$/.exec(id||'');if(!m)return null;const y=+m[1],w=+m[2],j4=new Date(y,0,4),dow=(j4.getDay()+6)%7;return new Date(y,0,4-dow+(w-1)*7);}
 /* Date réelle du jour i de la semaine ÉDITÉE (S.week.weekId), y compris une ancienne semaine non clôturée */
 function dayDate(i){let mon=mondayOfWeekId(S.week.weekId);if(!mon){const t=new Date();mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));}return new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);}
-function linkBump(id,i,dl){const dt=dayDate(i),key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
+function linkApply(id,dt,dl){const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
   S.monthly.forEach(q=>{if(q.link===id&&q.status==='en_cours'&&(q.month||curMonth())===key)q.cur=Math.max(0,(q.cur||0)+dl);});
   S.boss.forEach(q=>{if(q.link===id&&q.status==='en_cours')q.cur=Math.max(0,(q.cur||0)+dl);});}
+function linkBump(id,i,dl){linkApply(id,dayDate(i),dl);}
 function toggleDay(di,i){
   const d=S.week.dailies[di];
   const cur=d.days[i];
@@ -1541,7 +1542,10 @@ function bumpStreak(dayIdx){
 function bumpWeekly(wi,delta){
   const w=S.week.weeklies[wi];
   const before=w.current>=(w.objective||0);
+  const prevCur=w.current;
   w.current=Math.max(0,w.current+delta);
+  const real=w.current-prevCur;
+  if(real)linkApply(w.id,S.week.weekId===isoWeekId(new Date())?new Date():dayDate(6),real);
   const after=w.current>=(w.objective||0);
   sfx(delta>0?'tick':'untick');
   if(delta>0)xpFloat(after?'+'+w.xpPerUnit+' XP':'+1');
@@ -1726,7 +1730,7 @@ function openQuestModal(kind,q){
       ${isBoss?`<label class="fld">Étapes du combat — barre de vie (optionnel, une par ligne)<textarea id="m-steps" style="min-height:72px" placeholder="120 kg&#10;130 kg&#10;140 kg&#10;150 kg">${q&&Array.isArray(q.steps)?esc(q.steps.map(s=>s.label).join('\n')):''}</textarea></label>`:''}
       ${edHTML()}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><label class="fld">Objectif chiffré<input id="m-tg" type="number" min="0" value="${q&&q.target?q.target:''}" placeholder="ex: 100"></label><label class="fld">Unité<input id="m-un" value="${q&&q.unit?esc(q.unit):''}" placeholder="pages"></label><label class="fld">Actuel<input id="m-cur" type="number" min="0" value="${q&&q.cur?q.cur:0}"></label></div>
-      <label class="fld">🔗 Lier à une daily (+1 automatique à chaque validation)<select id="m-link"><option value="">Aucune</option>${S.week.dailies.map(d=>`<option value="${d.id}"${q&&q.link===d.id?' selected':''}>${esc(d.label)}</option>`).join('')}</select></label>
+      <label class="fld">🔗 Lier à une daily ou une weekly (+1 automatique à chaque validation)<select id="m-link"><option value="">Aucune</option><optgroup label="Dailies">${S.week.dailies.map(d=>`<option value="${d.id}"${q&&q.link===d.id?' selected':''}>${esc(d.label)}</option>`).join('')}</optgroup><optgroup label="Weeklies">${S.week.weeklies.map(w=>`<option value="${w.id}"${q&&q.link===w.id?' selected':''}>${esc(w.label)}</option>`).join('')}</optgroup></select></label>
     </div>
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${q?`<button class="btn danger sm" id="m-del">Supprimer</button>`:''}
@@ -1958,6 +1962,14 @@ function migrateState(){
     const mm=S.monthly.find(q=>q.label.startsWith('Effectuer 20 séances de méditation'));
     if(dm&&mm){mm.link=dm.id;if(!mm.target){mm.target=20;mm.unit='séances';}}
     S.seedLink=true;
+  }
+  // Liens monthly ← weekly évidents (une seule fois ; modifiables via ✎)
+  if(!S.seedLinkW){
+    [['Réaliser 8 séances de renforcement','Séances de renforcement adaptées'],['Publier 8 contenus CHK','Publier du contenu CHK']].forEach(([mq,wq])=>{
+      const m=S.monthly.find(q=>q.label.startsWith(mq)),w=S.week.weeklies.find(q=>q.label.startsWith(wq));
+      if(m&&w&&!m.link)m.link=w.id;
+    });
+    S.seedLinkW=true;
   }
   delete S.season; // code Saison retiré en v4
   try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){}
